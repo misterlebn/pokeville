@@ -104,6 +104,14 @@ for k,fr,c,fam in S3:
     fh=GH.get(k0) or (max(1,min(4,round(H32)-2)) if c=='bat' else max(1,round(H32*.6)) if fam in'cve' else 1 if c=='nat' and fam not in'r' else max(1,min(3,round(H32*.4))))
     im[id]=i;o=dict(id=id,fr=fr,en=fr,c=c,s=fam,w=i.width,h=i.height,fw=fw,fh=fh,b=0 if k0 in PLAT else 1);obs.append(o);nb+=1
 print('nouveaux objets',nb)
+# cartes de Sinnoh de Nolan : l'arène remplace l'ancienne, les autres bâtiments s'ajoutent
+import sinnoh
+for id,fr,k,z in sinnoh.B:
+    i=sinnoh.cut(k,z,noir=k=='V',id=id);i=i.resize((i.width*2,i.height*2),0);a=np.array(i)[...,3]>0;fw=max(1,round((np.where(a[-24:].any(0))[0].ptp() if 0 else i.width-6)/32))
+    if id=='arene':
+        o=next(o for o in obs if o['id']=='arene');v=dict(o);v.update(id='pavillonocre',fr='Pavillon ocre',en='Pavillon ocre',s='m');im['pavillonocre']=im['arene'];obs.append(v)
+        im['arene']=i;o.update(w=i.width,h=i.height,fw=fw,fh=3);continue
+    f=sinnoh.R[id];dec=f[0]=='dec';im['s_'+id]=i;obs.append(dict(id='s_'+id,fr=fr,en=fr,c='dec' if dec else 'bat',s='j' if dec else f[0],w=i.width,h=i.height,fw=fw,fh=2 if dec else 5 if id=='musee' else max(2,min(4,round(i.height/32)-2)),b=1))
 # falaises avec grotte
 from falaise import FAL,falaise
 for a_,fr,pos,g_,r_ in FAL:
@@ -164,7 +172,7 @@ def rep(a,b_,n=1):
 j=json.dumps({'objets':[{k:o[k] for k in('id','fr','en','c','s','x','y','w','h','fw','fh','b','an') if k in o} for o in obs],'sols':sols},ensure_ascii=False,separators=(',',':'),default=int)
 s=re.sub(r'const META=\{.*\};?\n',lambda m:'const META='+j+';\n',s,count=1)
 s=re.sub(r'(const IMG=\{objets:")[A-Za-z0-9+/=]+(",sols:")[A-Za-z0-9+/=]+',lambda m:m[1]+bo+m[2]+bs,s,count=1)
-rep("VERSION='V00.02'","VERSION='V00.09'")
+rep("VERSION='V00.02'","VERSION='V00.10'")
 # --- sols avec vraies bordures
 a=s.index("const PATHS=new Set(");e=s.index("function groundAll(){")
 s=s[:a]+r'''/* Chaque sol a ses vraies bordures (planche 3x3 + angles rentrants 2x2) ; on dessine chaque case par quarts de 16 px. */
@@ -248,7 +256,7 @@ rep("function dec(s){const a=new Array(MW*MH)","function dec(s,n=MW*MH){const a=
 rep("let OCC=new Int16Array(MW*MH);","let OCC=new Int16Array(MW*MH);\nfunction dims(w,h){w=w||64;h=h||48;if(w!==MW||h!==MH||gcv.width!==w*TS){MW=w;MH=h;OCC=new Int16Array(MW*MH);gcv.width=MW*TS;gcv.height=MH*TS;mini.height=Math.round(160*MH/MW)}}")
 rep("C=S.slots[S.cur];GR=dec(C.g);OBJS=C.o.filter(o=>OB[o[0]]).map(o=>({id:o[0],x:o[1],y:o[2]}));","C=S.slots[S.cur];dims(C.W,C.H);CIT=[];BOATS=[];GR=dec(C.g);for(const o of C.o)if(ALIAS[o[0]])o[0]=ALIAS[o[0]];OBJS=C.o.filter(o=>OB[o[0]]).map(o=>o[3]?{id:o[0],x:o[1],y:o[2],l:o[3]}:{id:o[0],x:o[1],y:o[2]});AST={};if(A()&&cat==='hab'){cat='bat';selDefault()}")
 rep("C.o=OBJS.map(o=>[o.id,o.x,o.y]);","C.o=OBJS.map(o=>o.l?[o.id,o.x,o.y,o.l]:[o.id,o.x,o.y]);")
-rep("habCalc();camFit();ui()}","if(A()){adv10();rebuildOcc();advCalc()}habCalc();camFit();ui();hud()}")
+rep("habCalc();camFit();ui()}","if(A()){adv10();adv100();rebuildOcc();advCalc()}habCalc();camFit();ui();hud()}")
 rep("return JSON.stringify({g:C.g,o:C.o,p:C.p,h:C.h})}","return JSON.stringify({g:C.g,o:C.o,p:C.p,h:C.h,sp:A()?C.ad.sp:0})}")
 rep("function restore(js){const o=JSON.parse(js);","function restore(js){const o=JSON.parse(js);if(A()){C.ad.m+=C.ad.sp-o.sp;C.ad.sp=o.sp}const vis0=VIS;")
 rep("const cam0={...cam};openCity(S.cur);Object.assign(cam,cam0);save()}","const cam0={...cam},u=undoS,d=redoS;openCity(S.cur);Object.assign(cam,cam0);undoS=u;redoS=d;VIS=vis0;ui();save()}")

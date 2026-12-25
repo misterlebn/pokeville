@@ -11,6 +11,7 @@ const SV={centre:[900,0,'soin',20,13],centre2:[1300,2,'soin',22,17],boutique:[60
  arene:[1800,1,'arene'],dojo:[1400,1,'dojo'],dojor:[1600,2,'dojo'],labo2:[1200,1,'labo'],port:[1800,1,'port'],phare:[1000,1,'phare',30],phare2:[2200,2,'phare',60],phare3:[4200,3,'phare',110],
  hotel:[1300,1,'hot',1],motel:[1200,1,'hot',1],auberge:[2700,2,'hot',2],grandeauberge:[2600,2,'hot',2],grandhotel:[5500,3,'hot',3],gare:[4200,3,'gare',25],terminal:[4600,4,'gare',25],tourradio:[8000,4,'radio'],pagode:[6500,3,'rare',3],temple2:[3200,2,'rare',2],sanctuaire:[800,1,'rare',1],
  ferme:[700,0,'ferme'],grange:[600,0,'ferme'],mirador:[350,0,'poste'],poste1:[900,2,'poste'],poste2:[900,2,'poste'],poste3:[700,1,'poste'],gymP:[1000,3,'poste'],maisonoeuf:[1500,1,'pension'],stade:[12000,5,'ligue'],
+ s_centreS:[1000, 1, "soin", 20, 14],s_boutiqueS:[650, 0, "com", 36, 11],s_dome:[6500, 4, "loi", 15, 20],s_eglise:[3400, 3, "loi", 9, 16],s_fanclub:[1400, 1, "loi", 9, 12],s_gts:[5200, 3, "labo"],s_tele:[8200, 4, "loi", 14, 24],s_ecoleS:[2600, 1, "edu", 12, 16],s_galaxieE:[3600, 2, "labo"],s_velo:[900, 1, "com", 50, 11],s_galaxie:[9000, 4, "rare", 3],s_grandmag:[3600, 2, "com", 140, 15],s_jeux:[2600, 2, "loi", 11, 16],s_entrepotV:[1200, 1, "com", 55, 11],s_hangar:[1700, 2, "com", 80, 12],s_musee:[5000, 3, "loi", 14, 17],s_chateauL:[9000, 4, "rare", 3],s_pension:[1300, 1, "hot", 1],s_restaurant:[1500, 1, "com", 70, 11],s_hotelN:[2400, 2, "hot", 2],s_biblio:[2200, 2, "edu", 10, 14],
  
  academie_B416B417:[4200,3,'edu',16,20],
  temple_B451:[3400,3,'rare',2],chateau_A149A148:[7500,4,'rare',3],
@@ -23,7 +24,7 @@ const AMG={feu:[120,0,7,1,{froid:30,sombre:25}],poele:[420,1,9,1,{froid:45}],sap
  jardin:[220,0,7,3,{cendre:25,chaud:15}],haie:[300,1,8,3,{cendre:32,chaud:20}],parc:[1100,2,12,6,{cendre:55,chaud:40,sombre:35}],
  pont:[500,0,13,3,{isole:40}],pontv:[500,0,13,3,{isole:40}],ponta:[950,2,16,5,{isole:55}],barque:[160,0,8,2,{isole:16}]};
 /* objets courants qui aident aussi un peu : [rayon, effets] */
-const HELP=[[/^port$/,18,{isole:45}],[/^phare/,14,{isole:28}],[/^(voilier|yacht|epave|bateau_)/,9,{isole:14}],[/^centre(2?$|_[CEH])/,9,{froid:20,chaud:20,cendre:20,sombre:20,isole:20}],[/^torche/,6,{froid:16,sombre:20}],[/^(brasero|grillades|barbecue)_/,6,{froid:24,sombre:18}],[/^(tente_c|caravane|van|minibus)/,6,{froid:14,cendre:16}],[/^fontaine/,7,{chaud:22,cendre:18}],[/^piscine/,7,{chaud:26}],[/^(lampe|reverb|spot)/,6,{sombre:16}],[/^lampionP$/,7,{sombre:24}],[/^(parasol|auvent|tonnelle|transat)/,5,{chaud:14}],[/^palmier/,4,{chaud:8}],[/^(massif|parterre|jardiniere)$/,5,{cendre:12}]];
+const HELP=[[/^port$/,18,{isole:45}],[/^phare/,14,{isole:28}],[/^(voilier|yacht|epave|bateau_)/,9,{isole:14}],[/^(centre2?|s_centreS)$/,9,{froid:20,chaud:20,cendre:20,sombre:20,isole:20}],[/^torche/,6,{froid:16,sombre:20}],[/^(brasero|grillades|barbecue)_/,6,{froid:24,sombre:18}],[/^(tente_c|caravane|van|minibus)/,6,{froid:14,cendre:16}],[/^fontaine/,7,{chaud:22,cendre:18}],[/^piscine/,7,{chaud:26}],[/^(lampe|reverb|spot)/,6,{sombre:16}],[/^lampionP$/,7,{sombre:24}],[/^(parasol|auvent|tonnelle|transat)/,5,{chaud:14}],[/^palmier/,4,{chaud:8}],[/^(massif|parterre|jardiniere)$/,5,{cendre:12}]];
 const hzOf=(id,k)=>{if(AMG[id])return[AMG[id][4][k]||0,AMG[id][2]];for(const h of HELP)if(h[2][k]&&h[0].test(id))return[h[2][k],h[1]];return[0,0]};
 /* difficulté de chaque carte : v(x) = points de confort perdus selon l'endroit */
 const HAZ={1:{k:'sombre',ic:'🌫️',n:'Forêt sombre',t:'La forêt est sombre et humide. Plus on s’enfonce vers l’est, plus les habitants s’y sentent mal.',a:'Éclaire les maisons : lucioles, lanternes, feux de camp, parcs.',v:x=>5+13*x/95},
@@ -37,7 +38,7 @@ const HCAP=[70,85,100];
 let HSRC=[];function hzSrc(){const h=HZ();HSRC=[];if(!h)return;for(const o of OBJS){const[v,r]=hzOf(o.id,h.k);if(!v||OB[o.id].c==='bat'&&!o.ok)continue;const[x,y]=cen(o);HSRC.push({o,x,y,v:v*(1+.25*(o.l||0)),r:r+(o.l||0)})}HSRC.sort((a,b)=>b.v-a.v)}
 function hzCov(x,y){let t=0,l=0;const n={},L=[];for(const s of HSRC)if(Math.hypot(s.x-x,s.y-y)<=s.r){const c=n[s.o.id]=(n[s.o.id]||0)+1;t+=s.v/2**(c-1);if(AMG[s.o.id])l=Math.max(l,s.o.l||0);if(c===1)L.push(OB[s.o.id].fr)}return[Math.min(t,HCAP[l])/100,L,l]}
 /* étoile qui débloque (sur 10), quand elle n'est pas déduite du prix */
-const STO={arene:0,boutique:0,dojo:1,port:1,labo2:2,ecole:2,cinema:3,centre2:4,gare:5,grandhotel:6,pagode:6,magasin:7,tourradio:8,stade:8,chateau_A149A148:9,palais_A152A153:9,feu:0,oasis:5};
+const STO={arene:0,boutique:0,dojo:1,port:1,labo2:2,ecole:2,cinema:3,centre2:4,gare:5,grandhotel:6,pagode:6,magasin:7,tourradio:8,stade:8,chateau_A149A148:9,s_chateauL:9,s_galaxie:8,s_tele:7,palais_A152A153:9,feu:0,oasis:5};
 /* fiche d'un objet en aventure */
 function AI_(id){const m=OB[id];if(m.ad)return m.ad;const ar=m.w*m.h;let r;
  if(AMG[id]){const v=AMG[id];r={c:v[0],st:v[1],k:'amg',v:0,r:v[2],b:v[3]}}
@@ -82,7 +83,7 @@ function advBase(seed,map=0){const M=MAPS[map],W=ADW,H=ADH,L=new Uint8Array(W*H)
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=SI.eau;if(L[y*W+x]){s=G;let sea=9;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++)if(!at(L,x+a,y+b,1))sea=Math.min(sea,a*a+b*b);if(M.beach&&sea<=5.5)s=SI.plage;else if(sea>=5)for(const p of M.P)if(((x-p[1])/p[3])**2+((y-p[2])/p[4])**2<1)s=SI[p[0]]}gr[y*W+x]=s}
  for(const v of[...new Set(M.P.map(p=>SI[p[0]])),SI.plage])if(v!==G)for(let k=0;k<3;k++)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,N=[i-1,i+1,i-W,i+W];if(gr[i]===v&&(gr[i-1]!==v&&gr[i+1]!==v||gr[i-W]!==v&&gr[i+W]!==v)&&!N.some(q=>gr[q]===SI.eau))gr[i]=gr[N.find(q=>gr[q]!==v)]}
  return gr}
-function advCity(name,map=0){const M=MAPS[map],seed=Math.random()*6,gr=advBase(seed,map),d={};for(const n of M.p)d[n]=1;const c={name:name||M.city,W:ADW,H:ADH,g:'',o:[],p:[],h:[],night:0,snow:M.snow||0,ad:{seed,map,m:M.m,sp:0,st:0,bd:0,v10:1,d,tr:{},wt:{},req:[],step:0,pop:0,t:0,last:Date.now(),won:0,bt:40,pt:120}};
+function advCity(name,map=0){const M=MAPS[map],seed=Math.random()*6,gr=advBase(seed,map),d={};for(const n of M.p)d[n]=1;const c={name:name||M.city,W:ADW,H:ADH,g:'',o:[],p:[],h:[],night:0,snow:M.snow||0,ad:{seed,map,m:M.m,sp:0,st:0,bd:0,v10:1,v100:1,d,tr:{},wt:{},req:[],step:0,pop:0,t:0,last:Date.now(),won:0,bt:40,pt:120}};
  for(let x=12;x<30;x++)gr[31*ADW+x]=SI[M.road];c.g=enc(gr);
  const occ={},free=(x,y,w,h)=>{for(let b=y-h+1;b<=y;b++)for(let a=x;a<x+w;a++)if(occ[a+','+b])return false;return true},put=(id,x,y)=>{const m=OB[id];if(!free(x,y,m.fw,m.fh))return;for(let b=y-m.fh+1;b<=y;b++)for(let a=x;a<x+m.fw;a++)occ[a+','+b]=1;c.o.push([id,x,y])};
  put('centre',13,30);put('lampeP',21,30);put('banc',22,33);
@@ -121,8 +122,10 @@ function advCalc(){const a=C.ad,R={n:0,pop:0,cap:0,com:0,tax:0,tou:0,mer:0,fer:0
 /* Une étoile par champion (8), la 9e contre le Conseil 4, la 10e contre le Maître. Ce que la ville doit avoir avant chaque défi : */
 const STAR=[{pop:16,esp:6,b:['boutique','arene']},{pop:35,esp:10,b:['port']},{pop:65,esp:15,b:['ecole']},{pop:105,esp:20,conf:60,b:[]},{pop:160,esp:26,conf:65,b:[]},{pop:230,esp:32,conf:65,b:['gare']},{pop:310,esp:39,conf:70,b:[]},{pop:400,esp:46,conf:72,b:[]},{pop:500,esp:52,conf:75,b:['tourradio','stade']},{pop:600,esp:60,conf:75,b:['stade']}];
 const RANK=['Hameau','Petit village','Village','Gros village','Bourg','Petite ville','Ville','Grande ville','Métropole','Cité de la Ligue','Cité légendaire'];
+/* bâtiments qui comptent aussi pour une condition */
+const ALT={boutique:'s_boutiqueS',ecole:'s_ecoleS'};
 const foe=()=>C.ad.st<8?GYM[C.ad.st][0]:C.ad.st===8?'le Conseil 4':'le Maître '+LIG[4][0];
-function starReq(){const r0=STAR[C.ad.st];if(!r0)return[];const r={...r0,pop:Math.round(r0.pop*(MP().pk||1))};const L=[['👥 '+r.pop+' habitants',Math.floor(C.ad.pop),r.pop],['📖 '+r.esp+' espèces dans la ville',AST.esp||0,r.esp]];if(r.conf)L.push(['😊 Confort moyen de '+r.conf+' %',AST.conf||0,r.conf]);for(const b of r.b)L.push(['🏗️ '+OB[b].fr,OBJS.some(o=>o.id===b&&o.ok)?1:0,1]);return L}
+function starReq(){const r0=STAR[C.ad.st];if(!r0)return[];const r={...r0,pop:Math.round(r0.pop*(MP().pk||1))};const L=[['👥 '+r.pop+' habitants',Math.floor(C.ad.pop),r.pop],['📖 '+r.esp+' espèces dans la ville',AST.esp||0,r.esp]];if(r.conf)L.push(['😊 Confort moyen de '+r.conf+' %',AST.conf||0,r.conf]);for(const b of r.b)L.push(['🏗️ '+OB[b].fr,OBJS.some(o=>(o.id===b||o.id===ALT[b])&&o.ok)?1:0,1]);return L}
 const ready=()=>starReq().every(r=>r[1]>=r[2]);
 const reqHtml=()=>starReq().map(l=>`<div class="${l[1]>=l[2]?'ok':''}">${l[1]>=l[2]?'✅':'⬜'} ${l[0]}${l[2]>1&&l[1]<l[2]?` <small>(${l[1]})</small>`:''}</div>`).join('');
 /* nouvelle étoile, juste après une victoire */
@@ -132,6 +135,8 @@ function starUp(msg=''){const a=C.ad,z0=bound();a.st++;const g=600*a.st+400;a.m+
 function thumbs(){document.querySelectorAll('[data-hz]').forEach(c=>{const m=OB[c.dataset.hz],x=c.getContext('2d'),s=Math.min(94/m.w,62/m.h,1.5);x.imageSmoothingEnabled=false;x.drawImage(IO,m.x,m.y,m.w,m.h,48-m.w*s/2,63-m.h*s,m.w*s,m.h*s)})}
 /* anciennes aventures (5 étoiles) : une étoile par badge ; le terrain déjà ouvert reste ouvert, et les bâtiments sont reliés */
 function adv10(){const a=C.ad;if(a.v10)return;a.v10=1;if(a.t>0||a.st>0){a.z0=[30,44,57,69,79,96][Math.min(5,a.st)];a.st=a.won?10:a.bd}rebuildOcc();advCalc();for(const o of OBJS)if(OB[o.id].c==='bat'&&o.ok)advLink(o)}
+/* V00.10 : l'arène est plus grande ; si elle touche ses voisins ou la route, elle va à la place libre la plus proche */
+function adv100(){const a=C.ad;if(a.v100)return;a.v100=1;const m0=a.m;a.m=1e9;for(const o of OBJS.filter(o=>o.id==='arene')){OBJS.splice(OBJS.indexOf(o),1);rebuildOcc();advCalc();if(advWhy('arene',o.x,o.y)){let b=null;for(let y=3;y<MH;y++)for(let x=0;x<bound();x++){const d=Math.hypot(x-o.x,y-o.y);if((!b||d<b[0])&&!advWhy('arene',x,y))b=[d,x,y]}if(b){o.x=b[1];o.y=b[2]}}OBJS.push(o);rebuildOcc();advLink(o)}a.m=m0}
 /* ---------- chemin automatique jusqu'à la route ---------- */
 let RCM=null;
 function linkPath(id,x,y){if(!RCM||RCM.length!==MW*MH)advCalc();const m=OB[id],x1=x+m.fw-1,y0=y-m.fh+1,ins=(a,b)=>a>=x&&a<=x1&&b>=y0&&b<=y,road=i=>RCM[i]===1,fre=(a,b)=>{if(a<0||b<0||a>=bound()||b>=MH||ins(a,b))return false;const i=b*MW+a;return road(i)||!OCC[i]&&!BRM.has(i)&&!WAT.has(GR[i])&&GR[i]!==SI.colline&&GR[i]!==SI.lave};
