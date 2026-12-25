@@ -1,0 +1,20 @@
+# Aménagements : objets pris tels quels dans d'autres planches de Nolan (images à 16 px, doublées sans retouche) : id, nom, planche, zone, images, largeur et hauteur au sol
+C='camping.png';T='temple desert.png';D='decor 2.png';M='moyen age.png';R='random_old_things_.png'
+AM=[('feu','Feu de camp',C,(144,432,208,464),4,1,1),
+('poele','Poêle de pierre',C,(35,439,61,464),1,2,1),
+('lampebois','Lanterne sur poteau',C,(769,673,790,703),1,1,1),
+('bocal','Bocal de lucioles',C,(834,674,846,688),1,1,1),
+('lanternes','Guirlande de lanternes',C,(688,656,737,688),1,3,1),
+('tentab','Grande tente abri',C,(558,90,614,151),1,3,2),
+('barque','Barque',C,(400,717,449,736),1,3,1),
+('voile','Voile d’ombrage',T,(309,720,348,767),1,2,2),
+('palmier2','Palmiers penchés',T,(450,753,509,783),1,3,1),
+('bassin','Bassin de Gobou',T,(146,629,206,686),1,4,3),
+('roseliere','Bassin de roseaux',T,(210,624,271,686),1,4,3),
+('fontos','Fontaine Osselait',T,(64,822,112,878),1,3,2),
+('oasis','Grande oasis',T,(0,699,144,803),1,9,5),
+('jardin','Jardinière de hautes herbes',D,(0,775,48,831),1,3,2),
+('haie','Haie en bac',D,(64,848,112,879),1,3,2),
+('parc','Parc végétalisé',D,(0,900,48,975),1,3,4),
+('pont','Pont de pierre',M,(96,17,208,71),1,7,3),
+('sapinf','Sapin illuminé',R,(258,27,317,103),1,3,1)]
