@@ -1,0 +1,10 @@
+RJ=dict(
+panorama=('bat','t',5,[4800,3,'com',170,15]),fleuriste=('bat','s',2,[700,0,'com',38,11]),gareM=('bat','s',4,[4400,3,'gare',25]),radio=('bat','t',6,[8500,4,'radio']),pokeathlon=('bat','t',8,[13000,5,'loi',18,26]),
+theatre=('bat','s',3,[2800,2,'loi',12,15]),longue=('bat','m',3,None),tourf=('bat','s',4,[2600,2,'rare',1]),verteJ=('bat','m',2,None),phareO=('bat','t',5,[4600,3,'phare',115]),
+glace2=('bat','m',2,None),bleueO=('bat','m',2,None),hallB=('bat','s',4,[3400,3,'com',135,14]),rougeA=('bat','m',2,None),hutteJ=('bat','m',2,None),safariJ=('bat','s',4,[3000,3,'loi',12,16]),grandhall=('bat','t',5,[7000,4,'loi',15,20]),
+pignon=('bat','m',3,None),griseJ=('bat','s',2,[1700,2,'labo']),serreP=('bat','m',2,None),cyan=('bat','m',2,None),epicerie=('bat','s',2,[500,0,'com',28,10]),tuile=('bat','m',2,None),verriere=('bat','m',2,None),
+grandmagJ=('bat','t',5,[9800,4,'com',350,19]),residV=('bat','t',3,None),galerieV=('bat','t',2,None),terrasse=('bat','t',3,None),fleurieT=('bat','m',2,None),cafe=('bat','s',2,[850,1,'com',46,11]),neonB=('bat','s',3,[2900,3,'loi',12,16]),neonV=('bat','s',3,[2300,2,'loi',11,14]),neonv=('bat','s',2,[1100,1,'com',56,11]),hangarB=('bat','s',2,[1300,2,'com',64,12]),
+rougeP=('bat','m',2,None),rosep=('bat','m',2,None),creme=('bat','m',2,None),centrale=('bat','s',4,[3600,3,'labo']),jaunep=('bat','s',4,[5200,3,'hot',3]),lodge=('bat','s',3,[1900,2,'hot',2]),serreG=('bat','s',4,[3200,3,'edu',12,17]),teal=('bat','s',4,[2900,2,'edu',12,17]),
+chaletT=('bat','m',3,None),roseM=('bat','m',2,None),ardoiseM=('bat','m',2,None),chetiflor=('bat','t',6,[7800,4,'rare',3]),ruine=('bat','s',3,[1800,1,'rare',1]),jardinp=('bat','s',3,[2100,2,'edu',10,14]),atelierJ=('bat','m',2,None),
+abri=('dec','j',1),silo=('dec','j',2),auvb=('dec','j',1),auvr=('dec','j',1),archeJ=('dec','j',1),voilierO=('dec','e',2),paquebot=('dec','e',4))
+IJ=dict(auvb='etal_raye_bleu',auvr='etal_raye_rose',voilierO='bateau_oliville',paquebot='bateau_paquebot')

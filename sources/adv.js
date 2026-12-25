@@ -1,12 +1,12 @@
 /* ================= Mode Aventure : la presqu'île =================
    Une ville avec C.ad est une aventure : argent, habitants, étoiles, badges, Ligue. Sans C.ad, la ville est libre comme avant. */
 const ADW=96,ADH=60,ZB=[30,38,44,51,57,64,70,79,96,96,96],INC={};
-const A=()=>C&&C.ad, bound=()=>A()?Math.max(C.ad.z0||0,ZB[Math.min(10,C.ad.st)]):MW;
+const A=()=>C&&C.ad, bound=()=>A()?Math.max(C.ad.z0||0,(C.ad.zb||ZB)[Math.min(10,C.ad.st)]):MW;
 const BOAT=new Set(['barque','voilier','yacht1','yacht2','yacht3','epave',...OBL.filter(o=>o.id.startsWith('bateau_')).map(o=>o.id)]);
 const ROAD=new Set(SOLS.map((s,i)=>s.k==='o'&&s.id!=='colline'&&s.id!=='lave'||['carrelage','sentier','terre'].includes(s.id)?i:-1).filter(i=>i>=0));
 const fmtM=n=>Math.floor(n).toLocaleString('fr-FR')+' ₽';
 /* services : prix, étoile, genre, valeur, rayon */
-const SV={centre:[900,0,'soin',20,13],centre2:[1300,2,'soin',22,17],boutique:[600,0,'com',40,11],echoppe2:[450,0,'com',24,9],kiosque:[280,0,'com',14,8],boutiqueo:[600,1,'com',34,10],echoppe:[650,1,'com',36,10],magasinb:[900,1,'com',50,11],maisonviol3:[750,2,'com',42,10],halleP:[1900,2,'com',100,14],halle1:[2100,3,'com',115,14],halle2:[2300,3,'com',125,15],magasin:[9000,4,'com',340,20],
+const SV={g_dome:[9500, 5, 'loi', 16, 24],g_usine:[5200, 3, 'com', 190, 16],g_serpent:[4200, 3, 'loi', 13, 18],g_accueil:[1700, 2, 'hot', 2],g_petitrouge:[420, 0, 'com', 20, 10],g_pyramide:[9000, 4, 'rare', 3],g_palais:[8200, 4, 'rare', 3],g_dojoC:[2600, 2, 'dojo'],g_salle:[2400, 2, 'labo'],g_museeN:[4200, 3, 'loi', 13, 18],g_concours:[3200, 3, 'loi', 12, 17],g_dresseurs:[1500, 1, 'edu', 9, 13],g_embarc:[2600, 2, 'port'],g_jeuxL:[2000, 2, 'loi', 10, 14],g_espace:[12000, 5, 'loi', 17, 26],g_tente:[1500, 1, 'loi', 9, 13],g_fan:[1300, 1, 'loi', 9, 12],g_museeO:[3600, 3, 'edu', 13, 18],g_chantier:[3000, 2, 'com', 120, 13],g_ecoleR:[5000, 3, 'labo'],g_celadon:[7000, 4, 'com', 260, 18],g_casinoC:[2800, 3, 'loi', 12, 16],g_safari:[1600, 1, 'hot', 1],g_laboC:[2400, 2, 'labo'],g_fanP:[1200, 1, 'loi', 8, 13],g_reseau:[6000, 3, 'radio'],g_sylphe:[11000, 5, 'com', 380, 20],g_poste:[800, 1, 'poste'],g_jeux2:[1200, 1, 'loi', 8, 12],g_quai:[2000, 2, 'port'],g_museeA:[4400, 3, 'loi', 13, 19],g_cycles:[1000, 1, 'com', 58, 11],j_panorama:[4800, 3, 'com', 170, 15],j_fleuriste:[700, 0, 'com', 38, 11],j_gareM:[4400, 3, 'gare', 25],j_radio:[8500, 4, 'radio'],j_pokeathlon:[13000, 5, 'loi', 18, 26],j_theatre:[2800, 2, 'loi', 12, 15],j_tourf:[2600, 2, 'rare', 1],j_phareO:[4600, 3, 'phare', 115],j_hallB:[3400, 3, 'com', 135, 14],j_safariJ:[3000, 3, 'loi', 12, 16],j_grandhall:[7000, 4, 'loi', 15, 20],j_griseJ:[1700, 2, 'labo'],j_epicerie:[500, 0, 'com', 28, 10],j_grandmagJ:[9800, 4, 'com', 350, 19],j_cafe:[850, 1, 'com', 46, 11],j_neonB:[2900, 3, 'loi', 12, 16],j_neonV:[2300, 2, 'loi', 11, 14],j_neonv:[1100, 1, 'com', 56, 11],j_hangarB:[1300, 2, 'com', 64, 12],j_centrale:[3600, 3, 'labo'],j_jaunep:[5200, 3, 'hot', 3],j_lodge:[1900, 2, 'hot', 2],j_serreG:[3200, 3, 'edu', 12, 17],j_teal:[2900, 2, 'edu', 12, 17],j_chetiflor:[7800, 4, 'rare', 3],j_ruine:[1800, 1, 'rare', 1],j_jardinp:[2100, 2, 'edu', 10, 14],centre:[900,0,'soin',20,13],centre2:[1300,2,'soin',22,17],boutique:[600,0,'com',40,11],echoppe2:[450,0,'com',24,9],kiosque:[280,0,'com',14,8],boutiqueo:[600,1,'com',34,10],echoppe:[650,1,'com',36,10],magasinb:[900,1,'com',50,11],maisonviol3:[750,2,'com',42,10],halleP:[1900,2,'com',100,14],halle1:[2100,3,'com',115,14],halle2:[2300,3,'com',125,15],magasin:[9000,4,'com',340,20],
  ecole:[1600,1,'edu',12,17],serre:[1300,1,'edu',8,13],cinema:[2000,2,'loi',11,14],casino:[2400,2,'loi',11,14],tente:[1500,2,'loi',9,12],dome:[1700,2,'loi',9,12],salle1:[3400,3,'loi',14,17],salle2:[3000,3,'loi',13,16],
  arene:[1800,1,'arene'],dojo:[1400,1,'dojo'],dojor:[1600,2,'dojo'],labo2:[1200,1,'labo'],port:[1800,1,'port'],phare:[1000,1,'phare',30],phare2:[2200,2,'phare',60],phare3:[4200,3,'phare',110],
  hotel:[1300,1,'hot',1],motel:[1200,1,'hot',1],auberge:[2700,2,'hot',2],grandeauberge:[2600,2,'hot',2],grandhotel:[5500,3,'hot',3],gare:[4200,3,'gare',25],terminal:[4600,4,'gare',25],tourradio:[8000,4,'radio'],pagode:[6500,3,'rare',3],temple2:[3200,2,'rare',2],sanctuaire:[800,1,'rare',1],
@@ -65,7 +65,7 @@ const MAPS=[
   P:[['lagon',53,24,4.4,2.7],['lagon',76,40,5,3],['colline',91,9,6,5],['colline',90,52,6.5,5],['colline',67,18,4,2.6]],V:[['plage',['palmierP'],130],['herbe',['pin1','arbreP','pin2','sapinP','arbre2','rocher1'],700]]},
  {n:'Grande forêt',city:'Bourg-Forêt',ic:'🌲',dif:'Facile',m:2600,p:[10,43,163],g:'herbe',beach:1,road:'sentier',d:'Beaucoup de terrain, mais couvert d’arbres. Chaque arbre enlevé rapporte un peu d’argent.',bt:'Décors 25 % plus beaux. Attire les Plante et les Insecte.',B:{dec:1.25,hab:{plante:7,insecte:7}},
   land:(x,y,s)=>coast(x,y,s),P:[['lagon',38,14,5,3],['lagon',55,46,6,3.4],['lagon',72,16,4.6,3],['colline',88,54,8,4],['herbe3',50,28,9,6],['herbe3',80,40,8,5],['fleuri',36,40,4,3]],V:[['plage',['palmierP'],90],['herbe',['arbreP','arbreP','pin1','pin2','sapinP','arbre2','arbre7','grandarbre','souche','sapin2'],2600],['herbe3',['pin1','arbre7','arbre2'],500]],max:330,near:.12},
- {n:'Archipel',city:'Archipel Carapuce',ic:'🏝️',dif:'Moyen',m:3800,p:[7,278,129],g:'herbe',beach:1,road:'carrelage',d:'Des îles à relier avec des pontons. Peu de place : les étoiles demandent 25 % d’habitants en moins.',bt:'Mer +60 %, pontons à moitié prix. Attire les Eau.',pk:.75,B:{mer:1.6,pont:.5,hab:{eau:8,vol:3}},
+ {n:'Archipel',city:'Archipel Carapuce',ic:'🏝️',dif:'Moyen',m:3800,p:[7,278,129],g:'herbe',beach:1,road:'carrelage',d:'Des îles à relier avec des pontons. Moins de terre, mais la mer rapporte gros.',bt:'Mer +60 %, pontons à moitié prix. Attire les Eau.',pk:.75,B:{mer:1.6,pont:.5,hab:{eau:8,vol:3}},
   land:(x,y,s)=>el(x+Math.sin(y*.5+s)*.5,y+Math.sin(x*.4+s)*.5,ARCH),P:[['lagon',63,14,2.8,2]],V:[['plage',['palmierP'],420],['herbe',['palmierP','arbreP','rocher1'],900]]},
  {n:'Val enneigé',city:'Val Givré',ic:'❄️',dif:'Moyen',m:3200,p:[220,361,215],g:'neige',beach:0,road:'dalles',d:'Une côte glacée, des lacs gelés et des montagnes. Il neige toujours.',bt:'Touristes +35 % (sports d’hiver), fermes −50 %. Attire les Glace.',B:{tou:1.35,fer:.5,hab:{glace:10,acier:3}},snow:1,
   land:(x,y,s)=>coast(x,y,s)&&!el(x,y,[[46,-2,16,9]]),P:[['glace',50,19,5.4,3],['glace',66,45,6,3.4],['glace',30,46,4,2.6],['colline',42,53,10,4],['colline',68,9,7,5],['colline',91,8,6,5],['colline',90,53,7,5],['colline',74,20,3.6,2.6]],V:[['neige',['sapin4','sapin4','givre','givre','rocher3','cristaux'],800]]},
@@ -179,7 +179,72 @@ s_hangar rocher t hot t
 s_grandmag hot t com t
 halle1 foule t ferme t
 halle2 port t com t
-magasin gare t com t`.trim().split('\n').forEach(l=>{const[id,a,x,b,y]=l.split(' ');TRT[id]=[a,x,b,y]});
+magasin gare t com t
+g_longrouge com c foule t
+g_rose com c combat c
+g_roseg loi t gare c
+g_cabane arbres h loi c
+g_algatia rocher c foule c
+g_pierre rocher t loi c
+g_brune sable c ferme c
+g_vermi eau t ferme c
+g_autequia ferme h combat c
+g_myokara sable h hot c
+g_hutte eau h foule c
+g_grise lampes c port c
+g_beigep edu c hot c
+g_vergazon pre c combat c
+g_parmanie ferme c port c
+g_lavande rare c foule c
+g_carmin port t foule c
+g_sevii sable t loi c
+g_annexe fleurs c hot c
+g_noire bancs c combat c
+g_azuria fontaines c foule c
+g_seviir eau c ferme t
+g_grisimm foule h loi c
+g_beige edu h combat c
+g_fin lampes h ferme c
+g_immC com h gare t
+g_immc com t port c
+g_immS gare t ferme c
+g_immJ loi h port c
+g_petitrouge arbres t com t
+g_usine rocher t foule t
+g_chantier port t loi t
+g_celadon foule t com t
+g_sylphe edu t ferme t
+g_cycles pre t rocher t
+j_longue foule c gare c
+j_verteJ pre c foule c
+j_glace2 rocher t foule c
+j_bleueO port c combat c
+j_rougeA arbres c loi c
+j_hutteJ sable c gare c
+j_pignon arbres h hot c
+j_serreP pre h foule c
+j_cyan eau t loi c
+j_tuile fleurs c foule c
+j_verriere pre t gare c
+j_fleurieT fleurs h loi c
+j_rougeP com c hot c
+j_rosep fleurs t combat c
+j_creme lampes c gare c
+j_chaletT rocher h port c
+j_roseM fleurs h foule c
+j_ardoiseM soin c loi c
+j_residV arbres h gare c
+j_galerieV pre h combat c
+j_terrasse foule h port c
+j_atelierJ combat h hot c
+j_panorama loi t rocher t
+j_fleuriste fleurs t rocher t
+j_epicerie foule t rocher t
+j_cafe bancs t combat t
+j_grandmagJ gare t ferme t
+j_hallB foule t combat t
+j_hangarB port t hot t
+j_neonv loi t com t`.trim().split('\n').forEach(l=>{const[id,a,x,b,y]=l.split(' ');TRT[id]=[a,x,b,y]});
 const SABS=new Set([SI.plage,SI.sable]);
 let VL=null;
 function voiScan(kind){VL={};for(const o of OBJS){const b=OB[o.id].c==='bat';if(b){const k=AI_(o.id).k;if(o.ok)(VL['k'+k]=VL['k'+k]||[]).push([...cen(o),o])}else for(const g of['arbres','fleurs','lampes','bancs','statues','fontaines'])if(GRP[g][1].test(o.id))(VL['g'+g]=VL['g'+g]||[]).push([...cen(o),o])}}
@@ -212,7 +277,7 @@ function advCalc(){const a=C.ad,R={n:0,pop:0,cap:0,com:0,tax:0,tou:0,mer:0,fer:0
   const s=near('soin',x,y);if(s)W.push(['Centre Pokémon proche',Math.round(s)]);if(near('com',x,y))W.push(['Boutique proche',12]);const e=near('edu',x,y);if(e)W.push(['École ou jardin',Math.round(e)]);const l=near('loi',x,y);if(l)W.push(['Loisirs',Math.round(l)]);
   let b=0;const ct={};for(const d of D){const[u,v]=cen(d);if(Math.abs(u-x)>8||Math.abs(v-y)>8)continue;const n=ct[d.id]=(ct[d.id]||0)+1;b+=(AI_(d.id).b||1)*(n===1?1:n===2?.5:.2)}b=Math.min(25,Math.round(b*1.15*bt*MB('dec')));if(b)W.push(['Nature et décor autour',b]);
   let sea=0;for(let yy=Math.floor(y)-6;yy<=y+6&&!sea;yy++)for(let xx=Math.floor(x)-7;xx<=x+7;xx++)if(xx>=0&&yy>=0&&xx<MW&&yy<MH&&WAT.has(GR[yy*MW+xx])){sea=8;break}if(sea)W.push(['Vue sur l’eau',8]);if(gb>=1)W.push(['Pokémon Normal et Fée',Math.round(gb)]);
-  o.hz=0;if(HH){const[c,L]=hzCov(x,y),z=HH.v(x);o.hz=Math.round(z*(1-c));o.hc=Math.round(c*100);o.hl=L;hs+=c;hn++;if(o.hz)W.push([HH.ic+' '+HH.n+(c?` (compensé à ${o.hc} %)`:''),-o.hz])}
+  o.hz=0;if(HH){const[c,L]=hzCov(x,y),z=HH.v(x*95/(MW-1));o.hz=Math.round(z*(1-c));o.hc=Math.round(c*100);o.hl=L;hs+=c;hn++;if(o.hz)W.push([HH.ic+' '+HH.n+(c?` (compensé à ${o.hc} %)`:''),-o.hz])}
   o.why=W;o.cf=clamp(W.reduce((t,w)=>t+w[1],0),0,100);o.rs=Math.round(cap*Math.min(1,o.cf/85));R.pop+=o.rs;cs+=o.cf;R.n++}
  R.cov=hn?Math.round(hs/hn*100):0;R.houses=nh;R.conf=R.n?Math.round(cs/R.n):0;
  const fill=R.pop?Math.min(1,(a.pop||0)/R.pop):0;
@@ -228,13 +293,13 @@ const RANK=['Hameau','Petit village','Village','Gros village','Bourg','Petite vi
 /* bâtiments qui comptent aussi pour une condition */
 const ALT={boutique:'s_boutiqueS',ecole:'s_ecoleS'};
 const foe=()=>C.ad.st<8?GYM[C.ad.st][0]:C.ad.st===8?'le Conseil 4':'le Maître '+LIG[4][0];
-function starReq(){const r0=STAR[C.ad.st];if(!r0)return[];const r={...r0,pop:Math.round(r0.pop*(MP().pk||1))};const L=[['👥 '+r.pop+' habitants',Math.floor(C.ad.pop),r.pop],['📖 '+r.esp+' espèces dans la ville',AST.esp||0,r.esp]];if(r.conf)L.push(['😊 Confort moyen de '+r.conf+' %',AST.conf||0,r.conf]);for(const b of r.b)L.push(['🏗️ '+OB[b].fr,OBJS.some(o=>(o.id===b||o.id===ALT[b])&&o.ok)?1:0,1]);return L}
+function starReq(){const r0=STAR[C.ad.st];if(!r0)return[];const r={...r0,pop:Math.round(r0.pop*(C.ad.pk??MP().pk??1))};const L=[['👥 '+r.pop+' habitants',Math.floor(C.ad.pop),r.pop],['📖 '+r.esp+' espèces dans la ville',AST.esp||0,r.esp]];if(r.conf)L.push(['😊 Confort moyen de '+r.conf+' %',AST.conf||0,r.conf]);for(const b of r.b)L.push(['🏗️ '+OB[b].fr,OBJS.some(o=>(o.id===b||o.id===ALT[b])&&o.ok)?1:0,1]);return L}
 const ready=()=>starReq().every(r=>r[1]>=r[2]);
 const reqHtml=()=>starReq().map(l=>`<div class="${l[1]>=l[2]?'ok':''}">${l[1]>=l[2]?'✅':'⬜'} ${l[0]}${l[2]>1&&l[1]<l[2]?` <small>(${l[1]})</small>`:''}</div>`).join('');
 /* nouvelle étoile, juste après une victoire */
 function starUp(msg=''){const a=C.ad,z0=bound();a.st++;const g=600*a.st+400;a.m+=g;S.sbloc++;S.bloc+=2;sfx('new');aDirty=1;ui();save();hud();
- const nl=k=>OBL.filter(o=>(k==='bat'?o.c==='bat':k==='amg'?o.c==='amg':o.c==='dec'||o.c==='nat')&&AI_(o.id).st===a.st),B=nl('bat'),G=nl('amg'),D=nl('dec'),im=[...B,...G,...D].sort((p,q)=>q.w*q.h-p.w*p.h).slice(0,6);
- modal(`<h2>${'⭐'.repeat(a.st)} ${a.st}${a.st>1?'e':'re'} étoile !</h2>${msg}<p><b>${C.name}</b> devient : <b>${RANK[a.st]}</b>. 🎁 ${fmtM(g)}, 2 Pokéblocs et 1 Super Pokébloc.</p>${bound()>z0?'<p>🗺️ <b>La ville s’agrandit vers les terres !</b> Un nouveau terrain est ouvert à l’est.</p>':''}${im.length?`<h3>🔓 Débloqué</h3><div class="hzl">${im.map(o=>`<div><canvas width="96" height="64" data-hz="${o.id}"></canvas><br><b>${o.fr}</b></div>`).join('')}</div>`:''}<p>🏠 Bâtiments : ${B.slice(0,14).map(o=>o.fr).join(', ')||'aucun'}${B.length>14?`, et ${B.length-14} autres`:''}.${G.length?`<br>🛡️ Aménagements : ${G.map(o=>o.fr).join(', ')}.`:''}${D.length?`<br>🌳 Décors et nature : ${D.length} nouveau${D.length>1?'x':''}.`:''}</p>${a.st>4&&a.st<8&&!OBJS.some(o=>o.id==='stade')?`<p>💡 <b>Garde de la place</b> pour le Stade de la Ligue : ${OB.stade.fw} cases sur ${OB.stade.fh}, le long d’une route.</p>`:''}${a.st===8?'<p>🏆 <b>Construis le Stade Pokémon pour défier la Ligue !</b></p>':''}<div class="row"><button class="b g" data-d="close">Super !</button></div>`);thumbs()}
+ const nl=k=>OBL.filter(o=>!HID.has(o.id)&&(k==='bat'?o.c==='bat':k==='amg'?o.c==='amg':o.c==='dec'||o.c==='nat')&&AI_(o.id).st===a.st),B=nl('bat'),G=nl('amg'),D=nl('dec'),im=[...B,...G,...D].sort((p,q)=>q.w*q.h-p.w*p.h).slice(0,6);
+ modal(`<h2>${'⭐'.repeat(a.st)} ${a.st}${a.st>1?'e':'re'} étoile !</h2>${msg}<p><b>${C.name}</b> devient : <b>${RANK[a.st]}</b>. 🎁 ${fmtM(g)}, 2 Pokéblocs et 1 Super Pokébloc.</p>${bound()>z0?'<p>🗺️ <b>La ville s’agrandit vers les terres !</b> Un nouveau terrain est ouvert à l’est.</p>':''}${im.length?`<h3>🔓 Débloqué</h3><div class="hzl">${im.map(o=>`<div><canvas width="96" height="64" data-hz="${o.id}"></canvas><br><b>${o.fr}</b></div>`).join('')}</div>`:''}<p>🏠 Bâtiments : ${B.slice(0,14).map(o=>o.fr).join(', ')||'aucun'}${B.length>14?`, et ${B.length-14} autres`:''}.${G.length?`<br>🛡️ Aménagements : ${G.map(o=>o.fr).join(', ')}.`:''}${Object.values(TER).filter(t=>t[2]===a.st).map(t=>`<br>⛏️ Chantier : <b>${t[0]} ${t[1]}</b>. ${t[4]}`).join('')}${D.length?`<br>🌳 Décors et nature : ${D.length} nouveau${D.length>1?'x':''}.`:''}</p>${a.st>4&&a.st<8&&!OBJS.some(o=>o.id==='stade')?`<p>💡 <b>Garde de la place</b> pour le Stade de la Ligue : ${OB.stade.fw} cases sur ${OB.stade.fh}, le long d’une route.</p>`:''}${a.st===8?'<p>🏆 <b>Construis le Stade Pokémon pour défier la Ligue !</b></p>':''}<div class="row"><button class="b g" data-d="close">Super !</button></div>`);thumbs()}
 function thumbs(){document.querySelectorAll('[data-hz]').forEach(c=>{const m=OB[c.dataset.hz],x=c.getContext('2d'),s=Math.min(94/m.w,62/m.h,1.5);x.imageSmoothingEnabled=false;x.drawImage(IO,m.x,m.y,m.w,m.h,48-m.w*s/2,63-m.h*s,m.w*s,m.h*s)})}
 /* anciennes aventures (5 étoiles) : une étoile par badge ; le terrain déjà ouvert reste ouvert, et les bâtiments sont reliés */
 function adv10(){const a=C.ad;if(a.v10)return;a.v10=1;if(a.t>0||a.st>0){a.z0=[30,44,57,69,79,96][Math.min(5,a.st)];a.st=a.won?10:a.bd}rebuildOcc();advCalc();for(const o of OBJS)if(OB[o.id].c==='bat'&&o.ok)advLink(o)}
@@ -260,7 +325,7 @@ function reqNew(){const a=C.ad,st=a.st,L=[],used=new Set(a.req.map(r=>r.k+(r.a||
  add(1,{k:'sol',a:'fleuri',n:10,rel:1,t:'Un pré fleuri de 10 cases, ce serait joli.'});add(.8,{k:'sol',a:'ponton',n:6,rel:1,t:'Construis un ponton de 6 cases sur la mer.'});add(.6,{k:'ph',n:1,rel:1,t:'Prends une photo de la ville !',p:1});
  if(HZ()&&(AST.cov||0)<80){const n=Math.min(85,(AST.cov||0)+15);add(2,{k:'cov',n,t:`${HZ().ic} ${HZ().n} : on voudrait une protection moyenne de ${n} %.`})}
  if(st>=1){add(1,{k:'conf',n:Math.min(92,(AST.conf||50)+5),t:`On voudrait un confort moyen de ${Math.min(92,(AST.conf||50)+5)} %.`});add(.8,{k:'boat',n:1,rel:1,t:'Un nouveau bateau dans la baie, ça ferait rêver.'});add(1,{k:'up',n:1,rel:1,t:'Améliore un bâtiment (outil 🔎 Infos).'})}
- const bs=OBL.filter(o=>o.c==='bat'&&SV[o.id]&&AI_(o.id).st<=st&&o.id!=='stade'&&!OBJS.some(q=>q.id===o.id));if(bs.length){const b=bs[ri(bs.length)];add(2.5,{k:'bat',a:b.id,n:1,t:`Les habitants demandent : ${b.fr}.`,g:Math.round(AI_(b.id).c*.35/10)*10})}
+ const bs=OBL.filter(o=>o.c==='bat'&&!HID.has(o.id)&&SV[o.id]&&AI_(o.id).st<=st&&o.id!=='stade'&&!OBJS.some(q=>q.id===o.id));if(bs.length){const b=bs[ri(bs.length)];add(2.5,{k:'bat',a:b.id,n:1,t:`Les habitants demandent : ${b.fr}.`,g:Math.round(AI_(b.id).c*.35/10)*10})}
  let s=L.reduce((t,l)=>t+l[0],0)*Math.random();for(const[w,r]of L){s-=w;if(s<=0)return r}return null}
 function reqAdd(r){r={...r};if(r.rel)r.b=reqNow(r);else r.b=0;r.g=r.g||Math.round((160+C.ad.st*85)*rnd(.9,1.2)/10)*10;C.ad.req.push(r)}
 function reqTick(){const a=C.ad;for(const r of a.req.slice()){if(reqNow(r)-r.b>=r.n){a.req.splice(a.req.indexOf(r),1);a.m+=r.g;if(r.p)S.bloc+=r.p;if(r.tu)a.step++;a.rq=(a.rq||0)+1;toast(`✅ ${r.t} → +${fmtM(r.g)}${r.p?` et ${r.p} 🍬`:''}`);sfx('new');save();ui()}}
@@ -290,14 +355,40 @@ function advWhy(id,x,y,moving){const m=OB[id],i=AI_(id);if(i.st>C.ad.st&&!moving
  for(let yy=y-m.fh+1;yy<=y;yy++)for(let xx=x;xx<x+m.fw;xx++){if(xx<0||yy<0||xx>=MW||yy>=MH)return'Hors de la carte.';const j=yy*MW+xx,s=GR[j],pn=s!==baseAt(j);/* sol que le joueur a peint : on peut tout y poser */if(PONT.has(id)){if(WAT.has(s))wc++;if(OCC[j])return'Il y a déjà quelque chose ici.';if(!pn&&(s===SI.colline||s===SI.lave))return'⛰️ Le terrain est trop escarpé.';continue}if(BRM.has(j)&&m.b)return'🌉 Il y a un pont ici.';if(bo){if(!WAT.has(s))return'⚓ Un bateau se pose sur l’eau.';if(OCC[j])return'Il y a déjà quelque chose ici.';continue}
   if(!pn&&WAT.has(s))return'🌊 On ne construit pas dans l’eau : peins d’abord un ponton.';if(!pn&&(s===SI.colline||s===SI.lave))return'⛰️ Trop escarpé : peins d’abord un autre sol ici.';if(m.b&&OCC[j])return'Il y a déjà quelque chose ici.'}
  if(PONT.has(id)&&wc<9)return'🌉 Un pont se pose au-dessus de l’eau, entre deux rives.';
- if(id==='port'){for(let yy=y-m.fh-2;yy<=y+3;yy++)for(let xx=x-3;xx<x+m.fw+3;xx++)if(xx>=0&&yy>=0&&xx<MW&&yy<MH&&WAT.has(GR[yy*MW+xx]))wn=true;if(!wn)return'⚓ Le port se pose au bord de l’eau (à 3 cases au plus).'}
+ if(i.k==='port'){for(let yy=y-m.fh-2;yy<=y+3;yy++)for(let xx=x-3;xx<x+m.fw+3;xx++)if(xx>=0&&yy>=0&&xx<MW&&yy<MH&&WAT.has(GR[yy*MW+xx]))wn=true;if(!wn)return'⚓ Le port se pose au bord de l’eau (à 3 cases au plus).'}
  if(!moving&&C.ad.m<price(id))return`💰 Il te manque ${fmtM(price(id)-C.ad.m)}.`;return''}
 const pay=n=>{C.ad.m-=n;C.ad.sp+=n;aDirty=1};
-let BASE=null,BASEC=null;function baseAt(i){if(BASEC!==C){BASE=advBase(C.ad.seed,C.ad.map||0);BASEC=C}return BASE[i]}
+let BASE=null,BASEC=null;function baseAt(i){if(BASEC!==C){BASE=C.ad.b?dec(C.ad.b):advBase(C.ad.seed,C.ad.map||0);BASEC=C}return BASE[i]}
 /* repeindre une case en aventure : vrai si la case change */
 function advPaint(i,s){const id=SOLS[s].id,x=i%MW,b=baseAt(i);if(x>=bound()||GR[i]===s||BRM.has(i))return false;const wb=b===SI.eau;
  if(id==='eau')return false;if(wb&&!(id==='ponton'))return false;if(id==='ponton'&&!WAT.has(b)&&!WAT.has(GR[i])&&!(b===SI.plage&&MP().g!=='plage'))return false;if(GR[i]===SI.colline&&C.ad.m<60)return false;
  const p=solPrice(id)+(GR[i]===SI.colline?60:0);if(C.ad.m<p){if(!advPaint.t||Date.now()-advPaint.t>1500){advPaint.t=Date.now();toast('💰 Pas assez d’argent.')}return false}pay(p);GR[i]=s;return true}
+/* ---------- chantier : modifier l'île pendant la partie ---------- */
+/* id : image, nom, étoile, prix par case, ce que ça fait */
+const TER={pioche:['⛏️','Pioche',2,25,'Casse les collines et les falaises pour faire du terrain plat.'],terre:['🟫','Bloc de terre',3,60,'Remplit la mer, un lac ou une rivière.'],seau:['🪣','Seau d’eau',4,40,'Creuse la mer, un lac ou une rivière. Sur la lave, elle durcit en roche.'],roche:['🪨','Bloc de roche',5,50,'Élève une colline avec ses falaises.']};
+let TN=null,TP=new Map();
+function terCells(c){const r=(brush-1)/2,L=[];if(!TN)TN=noiseF(4711);for(let y=Math.floor(c.y-r-1);y<=c.y+r+1;y++)for(let x=Math.floor(c.x-r-1);x<=c.x+r+1;x++){if(x<0||y<0||x>=MW||y>=MH)continue;if(brush===1?x===c.x&&y===c.y:Math.hypot(x-c.x,y-c.y)<=r+.35+(TN(x/2.3,y/2.3,2)-.5)*1.7)L.push(y*MW+x)}return L}
+const terBase=()=>{baseAt(0);if(!C.ad.b)C.ad.b=enc(BASE)};
+function terra(c){const T=TER[sel.id],id=sel.id,M=MP(),G=SI[M.g],N4=i=>[i%MW?i-1:-1,i%MW<MW-1?i+1:-1,i-MW,i+MW].filter(j=>j>=0&&j<MW*MH);if(C.ad.st<T[2])return;baseAt(0);const pk=new Set();for(const p of PK){pk.add((p.y|0)*MW+(p.x|0));pk.add((p.hy|0)*MW+(p.hx|0))}
+ let ch=0,poor=false,a0=MW,b0=MH,a1=0,b1=0,why='';const put=(i,s)=>{GR[i]=s;BASE[i]=s;const x=i%MW,y=i/MW|0;a0=Math.min(a0,x);b0=Math.min(b0,y);a1=Math.max(a1,x);b1=Math.max(b1,y)};
+ for(const i of terCells(c)){const s=GR[i],x=i%MW;if(x>=bound()){why='🌲 Ce terrain n’est pas encore à toi.';continue}let to=-1;
+  if(id==='pioche'&&s===SI.colline)to=G;else if(id==='terre'&&WAT.has(s))to=G;else if(id==='seau'&&s===SI.lave)to=SI.colline;else if(id==='seau'&&!WAT.has(s)&&s!==SI.colline)to=-2;else if(id==='roche'&&!WAT.has(s)&&s!==SI.colline&&s!==SI.lave)to=SI.colline;
+  if(to===-1)continue;if(OCC[i]||BRM.has(i)||(id==='seau'||id==='roche')&&(ROAD.has(s)||pk.has(i))){why='🚧 Enlève d’abord ce qui est posé ici (bâtiment, décor ou route).';continue}if(C.ad.m<T[3]){poor=true;break}
+  if(to===-2)to=N4(i).some(j=>GR[j]===SI.eau)?SI.eau:SI.lagon;if(!TP.has(i))TP.set(i,s);pay(T[3]);put(i,to);ch++}
+ if(ch){C.ad.b=enc(BASE);S.st.ground+=ch;aDirty=1;groundAround(a0,b0,a1,b1);sfx('paint');miniDirty=1;hud()}
+ else if((poor||why)&&!(terra.t>Date.now()-1600)){terra.t=Date.now();toast(poor?'💰 Pas assez d’argent.':why);sfx('no')}lastCell=c}
+/* fin du geste : la côte redevient naturelle, sans bande ni filet d'une seule case */
+function terEnd(){if(!TP.size)return;const M=MP(),G=SI[M.g],T=TER[sel.id],soft=new Set([G,SI.plage,SI.herbe,SI.herbe3,SI.fleuri,SI.prairie]),W=MW,H=MH,N4=i=>[i%W?i-1:-1,i%W<W-1?i+1:-1,i-W,i+W].filter(j=>j>=0&&j<W*H);let a0=W,b0=H,a1=0,b1=0;for(const i of TP.keys()){const x=i%W,y=i/W|0;a0=Math.min(a0,x);b0=Math.min(b0,y);a1=Math.max(a1,x);b1=Math.max(b1,y)}a0=Math.max(1,a0-5);b0=Math.max(1,b0-5);a1=Math.min(W-2,a1+5);b1=Math.min(H-2,b1+5);const set=(i,s)=>{GR[i]=s;BASE[i]=s},each=f=>{for(let y=b0;y<=b1;y++)for(let x=a0;x<=a1;x++)f(y*W+x,x,y)},free=(i,x)=>GR[i]===BASE[i]&&x<bound()&&!BRM.has(i);
+ const thin=(i,t)=>!t(i-1)&&!t(i+1)||!t(i-W)&&!t(i+W),wat=i=>WAT.has(GR[i]),col=i=>GR[i]===SI.colline;
+ for(let k=0;k<3;k++)each((i,x)=>{if(!free(i,x))return;if(wat(i)&&thin(i,wat)){if(TP.has(i)&&!WAT.has(TP.get(i))){set(i,TP.get(i));pay(-T[3])}else if(sel.id==='terre')set(i,G)}else if(col(i)&&TP.has(i)&&TP.get(i)!==SI.colline&&TP.get(i)!==SI.lave&&thin(i,col)){set(i,TP.get(i));pay(-T[3])}else if(col(i)&&sel.id==='pioche'&&thin(i,col))set(i,G)});
+ // creusé jusqu'à la mer : c'est la mer
+ {const Q=[...TP.keys()].filter(i=>GR[i]===SI.lagon&&N4(i).some(j=>GR[j]===SI.eau));for(let k=0;k<Q.length;k++){const i=Q[k];if(GR[i]===SI.eau)continue;set(i,SI.eau);for(const j of N4(i))if(GR[j]===SI.lagon&&TP.has(j))Q.push(j)}}
+ // plage à une ou deux cases de la mer, herbe derrière
+ const near=new Set();for(const i of TP.keys()){const x=i%W,y=i/W|0;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++)if(x+a>=a0&&x+a<=a1&&y+b>=b0&&y+b<=b1)near.add((y+b)*W+x+a)}
+ if(M.beach){const sea=(i,x,y)=>{let d=9;for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<W&&Y<H&&GR[Y*W+X]===SI.eau)d=Math.min(d,Math.abs(a)+Math.abs(b))}return d};const L=[];each((i,x,y)=>{if(!near.has(i)||!free(i,x)||!soft.has(GR[i]))return;const d=sea(i,x,y),w=1+Math.round(TN(x/8,y/8,2)*2.4);if(d<=w)L.push([i,SI.plage]);else if(GR[i]===SI.plage&&d>3)L.push([i,G])});for(const[i,v]of L)set(i,v);
+  for(let k=0;k<3;k++)each((i,x)=>{if(!near.has(i)||!free(i,x)||!soft.has(GR[i]))return;const v=GR[i];for(const[a,b]of[[i-1,i+1],[i-W,i+W]])if(GR[a]!==v&&GR[b]!==v){const q=soft.has(GR[a])?GR[a]:soft.has(GR[b])?GR[b]:-1;if(q>=0){set(i,q);break}}})}
+ TP=new Map();C.ad.b=enc(BASE);groundAround(a0-1,b0-1,a1+1,b1+1);aDirty=1;miniDirty=1;hud()}
+function terInfo(){const T=TER[sel.id];if(!T)return'';return C.ad.st<T[2]?`🔒 ${T[1]} : il faut ${T[2]} étoiles.`:`${T[0]} ${T[4]} ${T[3]} ₽ par case.`}
 /* ---------- fiche d'un bâtiment ---------- */
 let SELO=null;
 function openInfo(o){SELO=o;const m=OB[o.id],i=AI_(o.id),l=o.l||0;let h=`<h2>${m.fr}${m.c!=='nat'&&(m.c==='bat'||i.k==='amg')?` <span class="mu">niveau ${l+1}</span>`:''}</h2><canvas width="144" height="124" data-inf style="float:right;image-rendering:pixelated;margin-left:8px"></canvas>`;
@@ -308,11 +399,29 @@ function openInfo(o){SELO=o;const m=OB[o.id],i=AI_(o.id),l=o.l||0;let h=`<h2>${m
  else if(i.k==='mais'){h+=`<p>👥 <b>${o.rs} / ${o.cp||Math.round(i.v*(1+.5*l))}</b> habitants · 😊 confort <b>${o.cf} %</b></p><p>${(o.why||[]).map(w=>`${w[0]} <b${w[1]<0?' style="color:#c03a28"':''}>${w[1]<0?'−'+-w[1]:'+'+w[1]}</b>`).join('<br>')}</p>${o.cf<85?`<p class="mu">Pour remplir la maison (85 %) : ${[!(o.why||[]).some(w=>/Centre/.test(w[0]))&&'un Centre Pokémon',!(o.why||[]).some(w=>/Boutique/.test(w[0]))&&'une boutique',!(o.why||[]).some(w=>/École/.test(w[0]))&&'une école',!(o.why||[]).some(w=>/Loisirs/.test(w[0]))&&'des loisirs',o.hz>5&&'des aménagements 🛡️','des décors variés'].filter(Boolean).join(', ')} à proximité.</p>`:''}`}
  else{h+=`<p>${KTXT[i.k]||''}</p>`;if(i.k==='com')h+=`<p>🛍️ <b>${o.cl||0}</b> clients, +${Math.round((o.cl||0)*2*(1+(o.tx||0)))} ₽ par minute (au plus ${Math.round(i.v*(1+.5*l))} clients).</p>`;if(i.k==='ferme')h+=`<p>🌾 <b>${o.ch||0} / ${Math.round(40*(1+.5*l))}</b> champs, +${Math.round((o.ch||0)*2*(o.fm||1))} ₽ par minute.</p>${o.fm<1?`<p>${HX.ic} ${HX.n} : récolte à ${Math.round(o.fm*100)} %. Pose des aménagements 🛡️ autour de la ferme.</p>`:''}`;if(i.k==='phare')h+=`<p>+${Math.round(i.v*(1+.5*l))} ₽ par minute.</p>`}
  if(TRT[o.id]){const t=TRT[o.id],q=o.tr||{};h+=`<div class="trt"><b>Son caractère</b><br>💚 Aime ${VOI[t[0]][0]} ${trName(o.id)} à ${VOI[t[0]][2]} cases : <b>${trTxt(o.id)}</b> ${q.p?'✅':'<span class="mu">(pas encore)</span>'}<br>💔 N’aime pas ${VOI[t[2]][0]} ${trName(o.id,1)} à ${VOI[t[2]][2]} cases : <b>${trTxt(o.id,1)}</b> ${q.m?'⚠️':'<span class="mu">(rien à craindre)</span>'}</div>`}
- const R=[];if((m.c==='bat'&&o.ok||i.k==='amg')&&['amg','mais','com','ferme','phare','soin','edu','loi','hot'].includes(i.k)){if(l<2){const p=upPrice(o);R.push(`<button class="b g" data-d="up" ${C.ad.m<p||C.ad.st<UPS[l]?'disabled':''}>⬆️ Améliorer (${C.ad.st<UPS[l]?`${UPS[l]} ⭐`:fmtM(p)})</button>`)}else R.push('<b>Niveau maximum ✨</b>')}
+ const R=[];if((m.c==='bat'&&o.ok||i.k==='amg')&&['amg','mais','com','ferme','phare','soin','edu','loi','hot'].includes(i.k)){if(l<2){const p=upPrice(o);R.push(`<button class="b g" data-d="up" ${C.ad.m<p||C.ad.st<upSt(o)?'disabled':''}>⬆️ Améliorer (${C.ad.st<upSt(o)?`${upSt(o)} ⭐`:fmtM(p)})</button>`);if(upNext(o)&&C.ad.st>=upSt(o,0)){const p0=upPrice(o,0);R.push(`<button class="b" data-d="up:0" ${C.ad.m<p0?'disabled':''}>Garder la même allure (${fmtM(p0)})</button>`)}}else R.push('<b>Niveau maximum ✨</b>')}
  if(o.ok&&i.k==='arene')R.push('<button class="b g" data-d="gyms">🏅 Défier un champion</button>');if(o.ok&&i.k==='dojo')R.push('<button class="b g" data-d="dojo">🥋 Entraîner</button>');if(o.ok&&i.k==='ligue')R.push('<button class="b g" data-d="ligue">🏆 Défier la Ligue</button>');
- modal(h+`<div class="row" style="clear:both">${R.join('')}<button class="b" data-d="close">Fermer</button></div>`);const c=document.querySelector('[data-inf]'),x=c.getContext('2d'),s=Math.min(140/m.w,120/m.h,2);x.imageSmoothingEnabled=false;x.drawImage(IO,m.x,m.y,m.w,m.h,72-m.w*s/2,123-m.h*s,m.w*s,m.h*s)}
+ if(m.c==='bat')h+=famHtml(o);
+ modal(h+`<div class="row" style="clear:both">${R.join('')}<button class="b" data-d="close">Fermer</button></div>`);const c=document.querySelector('[data-inf]'),x=c.getContext('2d'),s=Math.min(140/m.w,120/m.h,2);x.imageSmoothingEnabled=false;x.drawImage(IO,m.x,m.y,m.w,m.h,72-m.w*s/2,123-m.h*s,m.w*s,m.h*s);thumbs()}
 const UPS=[2,5];
-const upPrice=o=>Math.round(AI_(o.id).c*(.9+.6*(o.l||0))/10)*10;
+/* ---------- familles : un même bâtiment change d'allure en s'améliorant, ou change de couleur ---------- */
+const EVO={maisonr1:['maisonr2'],maisonv2:['maisonv1'],maisonb1:['maisonb2'],g_rose:['g_roseg'],g_grise:['g_fin','g_grisimm'],g_beigep:['g_beige'],g_immS:['g_immJ'],g_immc:['g_immC'],s_dore:['s_doregrand'],immeuble1:['immeuble2'],j_creme:['villa1'],g_algatia:['g_pierre'],chaume2:['chaume1'],petitimm:['tourjaune'],petite_D4:['maison_D2','manoir_D18'],maisonvert:['j_serreP','grandchalet'],maisont:['villa2'],j_epicerie:['g_cycles'],s_entrepotV:['s_hangar'],halleP:['halle1']};
+const COLG=[['maisonr1','maisonv2'],['s_verte','s_violet'],['maisont','j_ardoiseM'],['g_brune','g_vermi'],['g_noire','g_sevii','g_seviir','g_annexe'],['g_lavande','g_parmanie'],['maisoncor','j_pignon'],['chalet2','j_chaletT'],['petitimm','j_atelierJ'],['maisonard','j_glace2'],['grandeauberge','j_lodge'],['s_ville','immeuble_D22R']];
+const HID=new Set(),COLS={},LOOK={};
+for(const g of COLG){const a=AI_(g[0]);g.forEach((k,i)=>{if(i){HID.add(k);OB[k].ad={...a}}})}
+for(const b in EVO)EVO[b].forEach((k,i)=>{const L=AI_(k),a=AI_(b),id=b+'~'+(i+1);HID.add(k);LOOK[id]={c:Math.round(L.c*.09)*10,st:L.st};OB[id]={...OB[k],id,fr:OB[b].fr,s:'x',ad:{...a,v:Math.max(a.v,Math.round(L.v/(1.5+.5*i))),r:Math.max(a.r||0,L.r||0)}};if(TRT[b])TRT[id]=TRT[b]});
+const baseId=id=>id.split('~')[0],lvId=id=>+(id.split('~')[1]||0);
+const colOf=id=>{const b=baseId(id),l=lvId(id),g=COLG.find(g=>g.includes(b));return g?g.map(k=>l?k+'~'+l:k).filter(k=>OB[k]):[]};
+const upNext=o=>{const k=baseId(o.id)+'~'+((o.l||0)+1);return OB[k]?k:null};
+const upPrice=(o,g=1)=>{const n=g&&upNext(o),p=Math.round(AI_(o.id).c*(.9+.6*(o.l||0))/10)*10;return n?Math.max(p,LOOK[n].c):p};
+const upSt=(o,g=1)=>{const n=g&&upNext(o);return Math.max(UPS[o.l||0]||0,n?LOOK[n].st:0)};
+/* remplace l'image d'un bâtiment posé ; il peut se décaler un peu s'il grandit. Faux s'il n'y a pas la place */
+function swapLook(o,id){const a=OB[o.id],b=OB[id],i=OBJS.indexOf(o),X=Math.round(o.x+a.fw/2-b.fw/2),was=o.ok;OBJS.splice(i,1);rebuildOcc();advCalc();let hit=null;
+ for(const dy of[0,1,-1,2])for(const dx of[0,1,-1,2,-2,3,-3]){if(hit)break;const x=X+dx,y=o.y+dy;if(advWhy(id,x,y,1))continue;let rd=false;for(let q=y-b.fh+1;q<=y&&!rd;q++)for(let p=x;p<x+b.fw;p++)if(ROAD.has(GR[q*MW+p])){rd=true;break}if(rd||was&&AI_(id).k!=='soin'&&!ring(id,x,y).some(j=>RCM[j]))continue;hit=[x,y]}
+ if(hit){o.id=id;o.x=hit[0];o.y=hit[1]}OBJS.splice(i,0,o);rebuildOcc();aDirty=1;advCalc();return!!hit}
+/* améliore ; g = 0 : sans changer d'allure */
+function upDo(o,g=1){const p=upPrice(o,g),n=g&&upNext(o);if((o.l||0)>=2||C.ad.m<p||C.ad.st<upSt(o,g))return false;if(n&&!swapLook(o,n))return false;pay(p);o.l=(o.l||0)+1;advCalc();return true}
+function famHtml(o){const l=o.l||0,n=l<2&&upNext(o),L=colOf(o.id);return(n?`<p>🏗️ <b>En s’améliorant, il devient :</b></p><canvas width="96" height="64" data-hz="${n}"></canvas><p class="mu">Il lui faut ${OB[n].fw} cases de large sur ${OB[n].fh}.</p>`:'')+(L.length>1?`<p>🎨 <b>Couleurs</b> <span class="mu">(gratuit, mais chaque couleur a son caractère)</span></p><div class="hzl">${L.map(k=>`<div data-d="col:${k}" style="cursor:pointer;${k===o.id?'outline:3px solid #ffd24a;border-radius:8px':''}"><canvas width="96" height="64" data-hz="${k}"></canvas></div>`).join('')}</div>`:'')}
 /* ---------- combats ---------- */
 const TC={neutre:{roche:.5,acier:.5,spectre:0},feu:{plante:2,glace:2,insecte:2,acier:2,feu:.5,eau:.5,roche:.5,dragon:.5},eau:{feu:2,sol:2,roche:2,eau:.5,plante:.5,dragon:.5},plante:{eau:2,sol:2,roche:2,feu:.5,plante:.5,poison:.5,vol:.5,insecte:.5,dragon:.5,acier:.5},foudre:{eau:2,vol:2,plante:.5,foudre:.5,dragon:.5,sol:0},glace:{plante:2,sol:2,vol:2,dragon:2,feu:.5,eau:.5,glace:.5,acier:.5},combat:{neutre:2,glace:2,roche:2,tenebres:2,acier:2,poison:.5,vol:.5,psy:.5,insecte:.5,fee:.5,spectre:0},poison:{plante:2,fee:2,poison:.5,sol:.5,roche:.5,spectre:.5,acier:0},sol:{feu:2,foudre:2,poison:2,roche:2,acier:2,plante:.5,insecte:.5,vol:0},vol:{plante:2,combat:2,insecte:2,foudre:.5,roche:.5,acier:.5},psy:{combat:2,poison:2,psy:.5,acier:.5,tenebres:0},insecte:{plante:2,psy:2,tenebres:2,feu:.5,combat:.5,poison:.5,vol:.5,spectre:.5,acier:.5,fee:.5},roche:{feu:2,glace:2,vol:2,insecte:2,combat:.5,sol:.5,acier:.5},spectre:{psy:2,spectre:2,tenebres:.5,neutre:0},dragon:{dragon:2,acier:.5,fee:0},tenebres:{psy:2,spectre:2,combat:.5,tenebres:.5,fee:.5},acier:{glace:2,roche:2,fee:2,feu:.5,eau:.5,foudre:.5,acier:.5},fee:{combat:2,dragon:2,tenebres:2,feu:.5,poison:.5,acier:.5}};
 const effT=(a,b)=>{const D=DEX[a],E=DEX[b];let m=0;for(const t of[D[1],D[2]])if(t){let e=1;for(const u of[E[1],E[2]])if(u)e*=(TC[t]||{})[u]??1;m=Math.max(m,e)}return m};
@@ -331,7 +440,7 @@ function openGyms(){const a=C.ad,ar=(AST.kind.arene||[]).length,li=(AST.kind.lig
  const row=(k,ic,t,sub,btn)=>`<div class="slot ${k===a.st?'on':''}"><div><b>${k<a.st?'⭐':ic} ${k+1}. ${t}</b><br><span class="mu">${sub}</span>${k===a.st?`<div class="st">${reqHtml()}</div>`:''}</div>${k<a.st?'<b>Gagné</b>':k>a.st?'<span class="mu">Plus tard</span>':btn}</div>`,no=ready()?'':'disabled';
  modal(`<h2>⭐ ${a.st} / 10 étoiles</h2><p class="mu">Chaque victoire donne une étoile, du terrain et de nouvelles constructions.</p>${ar||a.st>7?'':'<p>🚫 Construis une <b>Arène</b> reliée à la route pour défier les champions.</p>'}${GYM.map((g,k)=>row(k,'🏅',`${g[0]} <small>(${g[2]})</small>`,`Type ${TYN[g[1]]} · envoie plutôt : ${best(g[3]).join(', ')}`,`<button class="b g" data-d="gym:${k}" ${ar?no:'disabled'}>⚔️ Défier</button>`)).join('')}${row(8,'🏆','La Ligue <small>(Conseil 4)</small>','4 combats à la suite, dans le Stade',`<button class="b g" data-d="ligue" ${li?no:'disabled'}>⚔️ Défier</button>`)}${row(9,'👑',`Le Maître ${LIG[4][0]}`,`Envoie plutôt : ${best(LIG[4][2]).join(', ')}`,`<button class="b g" data-d="maitre" ${li?no:'disabled'}>⚔️ Défier</button>`)}<div class="row"><button class="b" data-d="guide">❓ Comment combattre</button><button class="b" data-d="close">Fermer</button></div>`)}
 function guideC(){modal(`<h2>⚔️ Comment gagner un combat</h2><p>1️⃣ <b>Tes combattants sont les Pokémon de ta ville.</b> Accueille ceux qui passent (bulle ❗).</p><p>2️⃣ <b>Prépare la ville.</b> Chaque champion attend un nombre d’habitants et d’espèces. La liste est dans 🎯 Objectifs.</p><p>3️⃣ <b>Choisis 3 Pokémon.</b> Le jeu affiche leurs chances contre cette équipe : <b style="color:#2a8a34">Très bon</b>, <b style="color:#5a8a14">Bon</b>, <b style="color:#b07a00">Moyen</b> ou <b style="color:#c03a28">Risqué</b>.</p><p>4️⃣ <b>À chaque duel, choisis qui envoyer.</b> Le plus fort gagne, avec un peu de hasard. Le bon type change tout : l’Eau bat le Feu, la Plante bat l’Eau… Un Pokémon qui vient de se battre est un peu fatigué.</p><p>5️⃣ <b>Trop faible ?</b> Entraîne tes Pokémon au <b>Dojo</b> : +7 % de force par niveau. Et si tu perds, l’adversaire sera un peu moins fort la fois suivante.</p><p>⭐ <b>10 étoiles</b> : 8 champions, puis la Ligue, puis le Maître.</p><div class="row"><button class="b g" data-d="gyms">Voir les champions</button><button class="b" data-d="close">Fermer</button></div>`)}
-const learn=n=>1-.04*Math.min(5,(C.ad.ls||{})[n]||0);
+const learn=n=>1-.04*Math.min(9,(C.ad.ls||{})[n]||0);
 function startFight(op,mul,name,sub,done){FT={op:op.map(n=>({n,f:1})),mul0:mul,mul:mul*learn(name),name,sub,done,my:[],pick:[],log:''};pickTeam()}
 const mine=()=>[...new Set(PK.map(p=>p.n))];
 function adv3(n){let s=0;for(const o of FT.op)s+=score(n,lvOf(n),1,o.n)/(score(o.n,0,1,n)*FT.mul);return s/FT.op.length}
@@ -370,12 +479,121 @@ function advDraw(x0,y0,x1,y1,ghost){const b=bound(),X=b*TS;
   const i=AI_(ghost.id),m=OB[ghost.id],r=i.k==='mais'?0:i.r||(hzGives(ghost.id)&&i.k!=='bat'&&HZ()?hzOf(ghost.id,HZ().k)[1]:0)||(i.k==='ferme'?8:i.k==='deco'?8:0);if(r){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.setLineDash([8,6]);g.beginPath();g.arc((ghost.x+m.fw/2)*TS,(ghost.y-m.fh/2+.5)*TS+16,r*TS,0,7);g.stroke();g.setLineDash([])}}
  if(b<MW){g.fillStyle='rgba(16,28,44,.5)';g.fillRect(X,0,MW*TS-X,MH*TS);g.strokeStyle='#ffe9a0';g.lineWidth=3;g.setLineDash([12,9]);g.beginPath();g.moveTo(X,0);g.lineTo(X,MH*TS);g.stroke();g.setLineDash([]);g.fillStyle='#ffe9a0';g.strokeStyle='#22180f';g.lineWidth=5;g.font='bold 26px "Trebuchet MS",sans-serif';g.textAlign='left';const y=clamp(cam.y+VH/cam.z*.42,60,MH*TS-60),t=`🔒 Vers les terres : ${C.ad.st+1} ⭐`;g.strokeText(t,X+24,y);g.fillText(t,X+24,y)}}
 function arrows(){for(const v of VIS){const sx=(v.x*TS-cam.x)*cam.z,sy=(v.y*TS-20-cam.y)*cam.z;if(sx>0&&sy>0&&sx<VW&&sy<VH)continue;const ax=clamp(sx,26,VW-26),ay=clamp(sy,60,VH-26),r=Math.atan2(sy-ay,sx-ax);g.save();g.translate(ax,ay);g.fillStyle='#ffd24a';g.strokeStyle='#22180f';g.lineWidth=3;g.beginPath();g.arc(0,0,15,0,7);g.fill();g.stroke();g.fillStyle='#e8412c';g.font='bold 18px sans-serif';g.textAlign='center';g.fillText('!',0,6);g.rotate(r);g.fillStyle='#ffd24a';g.beginPath();g.moveTo(24,0);g.lineTo(15,-7);g.lineTo(15,7);g.fill();g.restore();v.ax=ax;v.ay=ay}}
+/* ---------- générateur d'îles : grandes cartes naturelles, carte au hasard, île sur mesure ---------- */
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* bruit doux (0 à 1), plusieurs échelles */
+function noiseF(seed){const h=(x,y)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(seed|0,1274126177)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296},s=t=>t*t*(3-2*t),v=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=s(x-a),w=s(y-b);return(h(a,b)*(1-u)+h(a+1,b)*u)*(1-w)+(h(a,b+1)*(1-u)+h(a+1,b+1)*u)*w};return(x,y,o=4)=>{let t=0,k=.5,m=0;for(let i=0;i<o;i++){t+=k*v(x,y);m+=k;x=x*2+17.3;y=y*2+9.1;k*=.5}return t/m}}
+const TAILLE=[[96,60],[120,76],[144,90]];
+/* forme, terre %, îles, côtes découpées, relief, eau douce, forêt : 0 à 100 (îles : 1 à 12) */
+const PRE=[{f:'pen',terre:52,iles:1,cotes:55,relief:22,eau:45,foret:40},{f:'cote',terre:56,iles:1,cotes:50,relief:25,eau:55,foret:95},{f:'arc',terre:38,iles:10,cotes:60,relief:15,eau:15,foret:45},{f:'cote',terre:55,iles:1,cotes:65,relief:50,eau:50,foret:45},{f:'cote',terre:56,iles:1,cotes:45,relief:35,eau:30,foret:35},{f:'ile',terre:50,iles:1,cotes:60,relief:30,eau:45,foret:40}];
+/* dessin brut : 0 mer, 1 terre, 2 colline, 3 lac ou rivière, 4 lave ; F : forêt */
+/* l'île la plus naturelle parmi quelques essais : 0 = parfaite ; on évite les formes de boîte et les côtes plaquées au bord */
+function boite(I){const{W,H,G}=I;let a0=W,a1=0,b0=H,b1=0,ar=0,pb=0,per=0;for(let i=0;i<W*H;i++)if(G[i]){const x=i%W,y=i/W|0;ar++;if(x<a0)a0=x;if(x>a1)a1=x;if(y<b0)b0=y;if(y>b1)b1=y;if(!G[i-1]||!G[i+1]||!G[i-W]||!G[i+W]){per++;if(x<W*.05||y<H*.07||x>W*.95-1||y>H*.93-1)pb++}}return Math.max(0,ar/((a1-a0+1)*(b1-b0+1))-.68)*4+Math.max(0,pb/per-.09)*3}
+function rawIsle(p){let b=null;for(let k=0;k<9;k++){const I=rawOne(p,p.seed+k*7919),q=boite(I);if(!b||q<b[0])b=[q,I];if(q<=.02)break}return b[1]}
+function rawOne(p,sd){const[W,H]=TAILLE[p.t??2],R=mul(sd),n=noiseF(sd),n2=noiseF(sd+77),n3=noiseF(sd+991),N=W*H,f=new Float32Array(N),q=W/144,am=.35+p.cotes/100*1.15,cy=H*(.42+R()*.16),st=[W*.13,cy];
+ const K=[[st[0]+4*q,cy,16*q]];for(let k=0;k<400&&K.length<p.iles;k++){const x=W*(.12+R()*.8),y=H*(.12+R()*.76),r=(9+R()*13)*q;if(K.every(c=>Math.hypot(c[0]-x,(c[1]-y)*1.15)>(c[2]+r)*.92))K.push([x,y,r])}
+ // forme générale : contour penché, grands golfes et caps
+ const th0=(R()-.5)*.75,ca=Math.cos(th0),sa=Math.sin(th0),cx=W*(p.f==='cote'?.53:.51),ph=R()*6.28,GO=[];if(p.f!=='arc'){const ng=2+(R()*3|0)+(p.cotes>70?1:0),a0=R()*6.28;for(let k=0;k<ng*2-1;k++){let a=a0+k*6.28/(ng*2-1)+(R()-.5)*.7;const c=Math.cos(a),e=Math.sin(a),west=c<-.72,gf=k%2===0;if(west&&gf)continue;GO.push([W*(.5+c*.43),H*(.5+e*.44),(gf?9+R()*13:7+R()*7)*q,gf?-(1.3+R()*1.1):.9+R()*.7])}}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,wx=x+(n2(x/26,y/26,3)-.5)*26,wy=y+(n2(x/26+50,y/26+8,3)-.5)*22,u=wx/W,v=wy/H;let s;
+  if(p.iles>1||p.f==='arc'){s=-2;for(const c of K)s=Math.max(s,1-Math.hypot(wx-c[0],(wy-c[1])*1.1)/c[2]);s=Math.max(s,-1)}
+  else{const X=(wx-cx)/W,Y=(wy-H/2)/W,a=X*ca+Y*sa,b=(Y*ca-X*sa);
+   if(p.f==='pen'){const t=clamp(u,0,1),hw=.16+.27*t,c=.5+(cy/H-.5)*(1-t)+Math.sin(t*5+ph)*.09*(1-t*.4);s=1-((v-c)/hw)**2-Math.max(0,(.1-u)*14)-Math.max(0,(u-.86)*8)}
+   else s=1-(a/(p.f==='cote'?.47:.43))**2-(b/(.29+(p.f==='cote'?.02:0)))**2}
+  s+=(n2(x/(44*q)+200,y/(38*q)+90,2)-.5)*(p.f==='arc'?.7:2.1);for(const g of GO){const d=((wx-g[0])**2+(wy-g[1])**2)/g[2]**2;if(d<6)s+=g[3]*Math.exp(-d)}
+  s+=(n(x/(19*q),y/(19*q),5)-.5)*am*1.5;s+=1.5*Math.exp(-(((x-st[0]-5*q)/(13*q))**2+((y-cy)/(9*q))**2));
+  const b=Math.min(x,W-1-x,y,H-1-y);const bb=b+(n2(x/8+30,y/8+70,3)-.5)*24*q;if(bb<12*q)s-=(12*q-bb)*.2/q;if(b<2)s-=9;f[i]=s}
+ const srt=Float32Array.from(f).sort(),th=srt[Math.floor(N*(1-p.terre/100))];let L=new Uint8Array(N);for(let i=0;i<N;i++)L[i]=f[i]>th?1:0;
+ L=tidy(L,W,H,14,10);
+ // distance à la mer
+ const D=distTo(L,W,H,0),nr=(x,y)=>((x-st[0]-6*q)/(17*q))**2+((y-cy)/(10*q))**2<1,G=L.slice();
+ // collines
+ const hl=[];for(let i=0;i<N;i++){const x=i%W,y=i/W|0;if(L[i]&&D[i]>3&&!nr(x,y))hl.push([n3(x/17,y/14,4)+Math.min(D[i],14)*.006,i])}
+ hl.sort((a,b)=>b[0]-a[0]);const nb=Math.round(hl.length*p.relief/100*.34);{const h=new Uint8Array(N);for(let k=0;k<nb;k++)h[hl[k][1]]=1;tidy(h,W,H,14,10);for(let i=0;i<N;i++)if(h[i]&&G[i]===1&&!nr(i%W,i/W|0)&&D[i]>2)G[i]=2}
+ // rivières : de l'intérieur vers la mer
+ const wet=p.m===4?0:Math.round(p.eau/100*3+R()*.4),inn=[];for(let i=0;i<N;i++)if(D[i]>9&&!nr(i%W,i/W|0))inn.push(i);
+ for(let k=0;k<wet&&inn.length;k++){let b=inn[R()*inn.length|0];for(let t=0;t<12;t++){const c=inn[R()*inn.length|0];if(D[c]>D[b])b=c}let x=b%W,y=b/W|0,a=R()*6.28;const P=[];let ok=false;
+  for(let s=0;s<260;s++){const i=(y|0)*W+(x|0);if(x<1||y<1||x>=W-1||y>=H-1||!L[i]){ok=true;break}if(nr(x,y))break;P.push([x,y]);let gx=0,gy=0;for(let d=0;d<12;d++){const t=d*.5236,X=Math.round(x+Math.cos(t)*4),Y=Math.round(y+Math.sin(t)*4);if(X<0||Y<0||X>=W||Y>=H)continue;const w=D[i]-D[Y*W+X];gx+=Math.cos(t)*w;gy+=Math.sin(t)*w}const g=Math.atan2(gy,gx)+(n3(x/9+k*31,y/9,3)-.5)*4.6;a+=Math.atan2(Math.sin(g-a),Math.cos(g-a))*.35;x+=Math.cos(a)*.8;y+=Math.sin(a)*.8}
+  if(ok&&P.length>9)P.forEach(([X,Y],z)=>{const r=1.05+.9*z/P.length;for(let b=-3;b<=3;b++)for(let c=-3;c<=3;c++)if(b*b+c*c<=r*r){const i=(Y+b|0)*W+(X+c|0);if(G[i]===1||G[i]===2)G[i]=3}})}
+ for(let i=0;i<N;i++)if(G[i]===3&&D[i]<=2+Math.round(n3(i%W/3,(i/W|0)/3,2)*2))G[i]=0;
+ // lacs, oasis ou lave
+ const lk=Math.round(p.eau/100*7+(p.m===5?2:0));let made=0;for(let t=0;t<300&&made<lk&&inn.length;t++){const i=inn[R()*inn.length|0],x=i%W,y=i/W|0,rx=(3.4+R()*4)*Math.sqrt(q),ry=rx*(.55+R()*.25),v=p.m===5&&(made<3||R()<.4)?4:3;if(D[i]<rx+2||((x-st[0])/(26*q))**2+((y-cy)/(15*q))**2<1)continue;made++;for(let b=-12;b<=12;b++)for(let c=-14;c<=14;c++){const X=x+c,Y=y+b;if(X<1||Y<1||X>=W-1||Y>=H-1)continue;const j=Y*W+X;if((c/rx)**2+(b/ry)**2+(n2(X/5,Y/5,2)-.5)*1.1<1&&G[j]&&D[j]>2)G[j]=v}}
+ ondule(G,W,H,R);
+ const F=new Uint8Array(N),fo=[];for(let i=0;i<N;i++)if(G[i]===1&&!nr(i%W,i/W|0))fo.push([n2(i%W/13+90,(i/W|0)/12+40,4),i]);fo.sort((a,b)=>b[0]-a[0]);const nf=Math.round(fo.length*p.foret/100*.72);for(let k=0;k<nf;k++)F[fo[k][1]]=1;
+ return{W,H,G,F,p}}
+/* aucune ligne droite de plus de 7 cases entre deux sols : on y creuse ou on y pousse une petite bosse */
+function ondule(G,W,H,R,ok){const set=(i,j)=>{if(!ok||ok(G[i])&&ok(G[j]))G[i]=G[j]};const MX=7;for(let t=0;t<14;t++){let n=0;for(const v of t%2?[1,0]:[0,1]){const A_=v?W:H,B_=v?H:W,at=(a,b)=>v?b*W+a:a*W+b;for(let a=2;a<A_-1;a++){let k=0;for(let b=0;b<=B_;b++){const cut=b<B_&&G[at(a,b)]!==G[at(a-1,b)]&&(!ok||ok(G[at(a,b)])&&ok(G[at(a-1,b)]));if(cut){k++;if(b<B_-1)continue}if(k>MX){n++;const e=cut?b+1:b,s0=e-k;let q=s0+2+(R()*3|0);while(q<e-2){const w=2+(R()*3|0),up=R()<.5,to=Math.min(q+w,e-1);for(let c=q;c<to;c++){const i=at(a,c),j=at(a-1,c);if(up)set(i,j);else set(j,i)}if(w>3&&a>3&&a<A_-3)for(let c=q+1;c<to-1;c++){const i=at(a+1,c),j=at(a-2,c);if(up)set(i,at(a,c));else set(j,at(a-1,c))}q+=w+3+(R()*3|0)}}k=0}}}if(!n)break}
+ if(ok)return G;for(let i=0;i<W;i++)G[i]=G[(H-1)*W+i]=0;for(let y=0;y<H;y++)G[y*W]=G[y*W+W-1]=0;return G}
+/* bords adoucis, îlots et mares minuscules retirés */
+function tidy(L,W,H,mi,mo){for(let k=0;k<3;k++){const Q=L.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,c=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const X=x+a,Y=y+b;if(X<0||Y<0||X>=W||Y>=H)continue;c++;s+=Q[Y*W+X]}L[y*W+x]=s*2>c?1:s*2<c?0:Q[y*W+x]}}
+ const S=new Uint8Array(W*H);for(let i=0;i<W*H;i++)if(!S[i]){const v=L[i],C_=[i];S[i]=1;let edge=0;for(let k=0;k<C_.length;k++){const j=C_[k],x=j%W;if(!x||x===W-1||j<W||j>=W*H-W)edge=1;for(const m of[x?j-1:-1,x<W-1?j+1:-1,j-W,j+W])if(m>=0&&m<W*H&&!S[m]&&L[m]===v){S[m]=1;C_.push(m)}}if(!edge&&C_.length<(v?mi:mo))for(const j of C_)L[j]=1-v}return L}
+function distTo(L,W,H,v){const D=new Int16Array(W*H).fill(999),Q=[];for(let i=0;i<W*H;i++)if(L[i]===v){D[i]=0;Q.push(i)}for(let k=0;k<Q.length;k++){const j=Q[k],x=j%W;for(const m of[x?j-1:-1,x<W-1?j+1:-1,j-W,j+W])if(m>=0&&m<W*H&&D[m]>D[j]+1){D[m]=D[j]+1;Q.push(m)}}return D}
+/* dessin brut -> vrais sols : plage, prés, oasis, terre brûlée */
+function finIsle(I){const{W,H,G,F,p}=I,N=W*H,M=MAPS[p.m],g=SI[M.g],n=noiseF(p.seed+5),gr=new Array(N),sea=distTo(G,W,H,0),lac=distTo(G,W,H,3),lav=p.m===5?distTo(G,W,H,4):null;
+ for(let i=0;i<N;i++){const x=i%W,y=i/W|0,v=G[i];if(v===0)gr[i]=SI.eau;else if(v===2)gr[i]=SI.colline;else if(v===3)gr[i]=p.m===3?SI.glace:SI.lagon;else if(v===4)gr[i]=SI.lave;else{let s=g;const k=n(x/13,y/11,2);if(M.beach&&sea[i]<=1+Math.round(n(x/8,y/8,2)*2.4))s=SI.plage;else if(p.m===4&&lac[i]<=2+Math.round(k*3))s=SI.herbe;else if(p.m===5&&lav[i]<=4+k*7)s=SI.prairie;else if((p.m===0||p.m===2||p.m===5)&&sea[i]>4){if(k>.66)s=SI.herbe3;else if(k<.3)s=SI.fleuri}else if(p.m===1&&k>.56)s=SI.herbe3;gr[i]=s}}
+ const PS=new Set([g,SI.herbe3,SI.fleuri,SI.prairie,SI.herbe].filter(v=>v!==SI.plage));ondule(gr,W,H,mul(p.seed+3),v=>PS.has(v));
+ for(let k=0;k<4;k++)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,v=gr[i];if(gr[i-1]!==v&&gr[i+1]!==v){gr[i]=gr[i-1]}else if(gr[i-W]!==v&&gr[i+W]!==v)gr[i]=gr[i-W]}
+ return gr}
+/* départ : la première zone plate assez grande en partant de l'ouest */
+function startAt(I,gr){const{W,H}=I,flat=i=>!WAT.has(gr[i])&&gr[i]!==SI.colline&&gr[i]!==SI.lave;for(const[w,h]of[[20,10],[17,9]]){let b=null;const T=new Int32Array((W+1)*(H+1));for(let y=0;y<H;y++)for(let x=0;x<W;x++)T[(y+1)*(W+1)+x+1]=(flat(y*W+x)?1:0)+T[y*(W+1)+x+1]+T[(y+1)*(W+1)+x]-T[y*(W+1)+x];
+  for(let x=1;x+w<W;x++)for(let y=1;y+h<H;y++)if(T[(y+h)*(W+1)+x+w]-T[y*(W+1)+x+w]-T[(y+h)*(W+1)+x]+T[y*(W+1)+x]===w*h){const d=x+Math.abs(y+h/2-H/2)*.35;if(!b||d<b[0])b=[d,x,y]}if(b)return[b[1]+1,b[2]+5]}return null}
+const usable=gr=>gr.reduce((t,s)=>t+(!WAT.has(s)&&s!==SI.colline&&s!==SI.lave?1:0),0);
+const ISMIN=900;
+/* ville prête à jouer. Le terrain ouvert à chaque étoile dépend de la terre, pas des colonnes */
+function isleCity(name,I){const{W,H,F,p}=I,gr=finIsle(I),s0=startAt(I,gr),U=usable(gr);if(!s0||U<ISMIN)return null;const M=MAPS[p.m],R=mul(p.seed+13),[sx,sy]=s0,base=enc(gr),d={};for(const n of M.p)d[n]=1;
+ const col=[];let t=0;for(let x=0;x<W;x++){for(let y=0;y<H;y++){const s=gr[y*W+x];if(!WAT.has(s)&&s!==SI.colline&&s!==SI.lave)t++}col.push(t)}
+ const zb=[.13,.2,.27,.35,.43,.51,.6,.7,.85,1,1].map((q,k)=>{const need=Math.min(U,Math.max(q*U,700+k*180));let x=col.findIndex(v=>v>=need);return x<0||k>8?W:Math.min(W,Math.max(x+1,sx+20+k))});
+ const c={name:name||M.city,W,H,g:'',o:[],p:[],h:[],night:0,snow:M.snow||0,ad:{seed:p.seed,map:p.m,b:base,s0,zb,pk:Math.round(clamp(.75+(U-2000)/4800,.4,1)*100)/100,m:M.m,sp:0,st:0,bd:0,v10:1,v100:1,v11:1,d,tr:{},wt:{},req:[],step:0,pop:0,t:0,last:Date.now(),won:0,bt:40,pt:120}};
+ for(let x=sx-1;x<sx+17;x++)gr[(sy+1)*W+x]=SI[M.road];c.g=enc(gr);
+ const occ=new Uint8Array(W*H),free=(x,y,w,h)=>{for(let b=y-h+1;b<=y;b++)for(let a=x;a<x+w;a++)if(a<0||b<0||a>=W||b>=H||occ[b*W+a])return false;return true},put=(id,x,y)=>{const m=OB[id];if(!m||!free(x,y,m.fw,m.fh))return;for(let b=y-m.fh+1;b<=y;b++)for(let a=x;a<x+m.fw;a++)occ[b*W+a]=1;c.o.push([id,x,y])};
+ put('centre',sx,sy);put('lampeP',sx+8,sy);put('banc',sx+9,sy+3);
+ const VG=M.V.filter(v=>v[0]!=='plage'||M.g==='plage'),VP=M.V.find(v=>v[0]==='plage'),T={};for(const[s,L]of VG)T[SI[s]]=L;const G0=T[SI[M.g]]||VG[0][1];
+ const cap=180+Math.round(p.foret*4.6*Math.sqrt(W*H/12960)),near=(x,y)=>x>sx-5&&x<sx+22&&y>sy-8&&y<sy+7;
+ for(let k=0;k<W*H*2&&c.o.length<cap;k++){const x=1+R()*(W-5)|0,y=2+R()*(H-4)|0,i=y*W+x,s=gr[i];if(near(x,y))continue;const fo=F[i];if(s===SI.plage&&M.g!=='plage'){if(R()<.05&&VP&&gr[i+1]===s&&gr[i+2]===s&&free(x-1,y+1,5,3))put(VP[1][R()*VP[1].length|0],x,y);continue}
+  if(WAT.has(s)||s===SI.colline||s===SI.lave||s===SI.glace||ROAD.has(s)||!fo&&R()>.02)continue;let ok=true;for(let a=0;a<3&&ok;a++)for(let b=-1;b<=0;b++){const q=gr[i+a+b*W];if(WAT.has(q)||q===SI.colline||q===SI.lave)ok=false}if(ok&&free(x,y,3,2)){const L=T[s]||G0;put(L[R()*L.length|0],x,y)}}
+ c.p=M.p.map((n,k)=>[n,sx+[4,7,11][k],sy+[2,2,3][k]]);
+ for(const q of c.p)if(WATER_ONLY.has(q[0])){let b=null;for(let i=0;i<W*H;i++)if(gr[i]===SI.eau){const x=i%W,y=i/W|0,D=Math.hypot(x-sx,y-sy);if(x<zb[0]&&(!b||D<b[0]))b=[D,x,y]}if(b){q[1]=b[1];q[2]=b[2]}else{q[0]=[1,16,25].find(n=>SHEETS.P[n]&&!d[n]);d[q[0]]=1}}
+ return c}
+const rndSeed=()=>1+Math.floor(Math.random()*999999);
+const preIsle=(m,seed,t=2)=>rawIsle({...PRE[m],m,seed,t});
+/* une île tirée du générateur est toujours jouable : sinon on essaie la suivante */
+function sureCity(name,p){for(let k=0;k<40;k++){const c=isleCity(name,rawIsle({...p,seed:p.seed+k}));if(c)return c}return null}
+function rndParams(){const m=ri(6),f=['pen','cote','ile','ile','arc'][ri(5)],il=f==='arc'?3+ri(9):Math.random()<.25?2+ri(3):1;return{m,f,terre:Math.round(f==='arc'?rnd(28,44):rnd(36,57)),iles:il,cotes:Math.round(rnd(25,95)),relief:Math.round(rnd(5,65)),eau:Math.round(rnd(5,85)),foret:Math.round(rnd(10,95)),t:2,seed:rndSeed()}}
+/* ---------- atelier : réglages et pinceau ---------- */
+let ED=null,SCOL=null;
+function solCol(){if(SCOL)return SCOL;const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d',{willReadFrequently:true});return SCOL=SOLS.map((s,i)=>{x.clearRect(0,0,1,1);x.drawImage(ISOL,SX(i)+32,SY(i)+32,32,32,0,0,1,1);const d=x.getImageData(0,0,1,1).data;return[d[0],d[1],d[2]]})}
+function drawIsle(cv,I,gr){const{W,H,F}=I,col=solCol(),s=Math.max(1,Math.round(cv.dataset.z||2));cv.width=W*s;cv.height=H*s;const x=cv.getContext('2d'),im=x.createImageData(W*s,H*s),d=im.data;for(let y=0;y<H*s;y++)for(let a=0;a<W*s;a++){const i=(y/s|0)*W+(a/s|0),c=col[gr[i]],v=gr[i],tr=F[i]&&!WAT.has(v)&&v!==SI.colline&&v!==SI.lave&&v!==SI.plage&&v!==SI.glace&&((a>>1)+(y>>1))%2===0,k=(y*W*s+a)*4;d[k]=tr?c[0]*.55:c[0];d[k+1]=tr?c[1]*.68:c[1];d[k+2]=tr?c[2]*.55:c[2];d[k+3]=255}x.putImageData(im,0,0);return x}
+function edStart(x,s0,s){if(!s0)return;x.fillStyle='#e8412c';x.strokeStyle='#fff';x.lineWidth=Math.max(1,s/2);x.beginPath();x.arc((s0[0]+3)*s,(s0[1]-1)*s,2.4*s,0,7);x.fill();x.stroke()}
+const BIO=[['🌼','Prairie'],['🌲','Forêt'],['🏝️','Tropiques'],['❄️','Neige'],['🏜️','Désert'],['🌋','Volcan']];
+const EDS=[['terre','🟩 Terre','🌊 Eau',20,58],['iles','🏝️ Une île','12 îles',1,12],['cotes','〰️ Côtes lisses','découpées',0,100],['relief','⛰️ Peu de collines','beaucoup',0,100],['eau','💧 Peu de lacs et rivières','beaucoup',0,100],['foret','🌲 Peu d’arbres','beaucoup',0,100]];
+const BRS=[[1,'🟩','Terre'],[0,'🌊','Mer'],[3,'💧','Lac'],[2,'⛰️','Colline'],[5,'🌲','Forêt'],[6,'🪓','Sans arbres'],[4,'🌋','Lave']];
+function openIsle(rnd_){ED={p:rnd_?rndParams():{...PRE[5],m:0,t:2,seed:rndSeed()},tab:'reg',br:1,sz:5,h:[],own:false,rnd:rnd_};ED.I=rawIsle(ED.p);edDraw()}
+function edDraw(){const e=ED,p=e.p;modal(`<h2>${e.rnd?'🎲 Carte au hasard':'🏝️ Crée ton île'}</h2><canvas id="edc" data-z="4"></canvas><div id="edi" class="mu"></div><div class="row"><button class="b ${e.tab==='reg'?'on':''}" data-d="edt:reg">🎚️ Réglages</button><button class="b ${e.tab==='pin'?'on':''}" data-d="edt:pin">🖌️ Peindre</button><button class="b" data-d="edr">🎲 Au hasard</button><button class="b" data-d="edu" ${e.h.length?'':'disabled'}>↶ Annuler</button></div>
+ <div class="row">${BIO.map((b,k)=>`<button class="b ${p.m===k?'on':''}" data-d="edm:${k}">${b[0]} ${b[1]}</button>`).join('')}</div>
+ ${e.tab==='reg'?`<div class="eds">${EDS.map(([k,a,b,lo,hi])=>`<label><span>${a}</span><input type="range" min="${lo}" max="${hi}" value="${k==='terre'?lo+hi-p.terre:p[k]}" data-ed="${k}"><span>${b}</span></label>`).join('')}</div><div class="row">${['Petite','Moyenne','Grande'].map((n,k)=>`<button class="b ${p.t===k?'on':''}" data-d="edz:${k}">${n}</button>`).join('')}<button class="b" data-d="edn">🔄 Autre forme</button></div>${e.own?'<p class="mu">Changer un réglage refait l’île et efface ton dessin (↶ pour revenir).</p>':''}`
+ :`<div class="row">${BRS.filter(b=>b[0]!==4||p.m===5).map(b=>`<button class="b ${e.br===b[0]?'on':''}" data-d="edb:${b[0]}">${b[1]} ${b[2]}</button>`).join('')}</div><div class="row"><span>Pinceau</span>${[2,5,9,15].map(z=>`<button class="b ${e.sz===z?'on':''}" data-d="eds:${z}">${z}</button>`).join('')}<button class="b" data-d="edo">✨ Côtes naturelles</button><button class="b" data-d="edv:0">🌊 Tout en mer</button><button class="b" data-d="edv:1">🟩 Tout en terre</button></div>`}
+ <p class="mu">✨ ${MAPS[p.m].bt}${HAZ[p.m]?` ${HAZ[p.m].ic} ${HAZ[p.m].n}.`:''} On commence à l’ouest (point rouge), et les étoiles ouvrent la suite vers l’est.</p><div class="row"><input id="edname" maxlength="24" placeholder="${MAPS[p.m].city}" value="${(e.name||'').replace(/"/g,'&quot;')}"><button class="b g" data-d="edgo">▶️ Jouer</button><button class="b" data-d="maps">Retour</button></div>`);
+ edPrev();const c=$('edc');c.onpointerdown=v=>{if(e.tab!=='pin'){e.tab='pin';edDraw();return}edPush();e.own=true;c.setPointerCapture(v.pointerId);e.dn=1;e.l=null;edBr(v)};c.onpointermove=v=>{if(e.dn)edBr(v)};c.onpointerup=c.onpointercancel=()=>{if(e.dn){e.dn=0;edPrev();const u=document.querySelector('[data-d="edu"]');if(u)u.disabled=false}};
+ document.querySelectorAll('[data-ed]').forEach(r=>{r.oninput=()=>{const k=r.dataset.ed,v=+r.value;if(!e.drag){edPush();e.drag=1}p[k]=k==='terre'?+r.min+ +r.max-v:v;if(k==='iles'&&v>1)p.f='arc';else if(k==='iles')p.f='ile';clearTimeout(e.to);e.to=setTimeout(()=>{e.I=rawIsle(p);e.own=false;edPrev()},40)};r.onchange=()=>{e.drag=0;const u=document.querySelector('[data-d="edu"]');if(u)u.disabled=false}});$('edname').oninput=()=>e.name=$('edname').value}
+function edPush(){const e=ED;e.h.push({G:e.I.G.slice(),F:e.I.F.slice(),W:e.I.W,H:e.I.H,p:{...e.p},own:e.own});if(e.h.length>25)e.h.shift()}
+function edPrev(){const e=ED,c=$('edc');if(!c)return;const gr=finIsle(e.I),x=drawIsle(c,e.I,gr),s0=startAt(e.I,gr),U=usable(gr);e.ok=!!s0&&U>=ISMIN;edStart(x,s0,4);const w=gr.reduce((t,s)=>t+(s===SI.eau?1:0),0)/gr.length;$('edi').innerHTML=e.ok?`🟩 ${Math.round(100-w*100)} % de terre · 🌊 ${Math.round(w*100)} % de mer · ${fmtN(U)} cases à construire · île n° ${e.p.seed}`:s0?`⚠️ Trop petit pour une ville : ajoute de la terre (${fmtN(U)} cases sur ${fmtN(ISMIN)}).`:'⚠️ Il faut une zone de terre plate d’au moins 17 cases sur 9 pour le départ.';const b=document.querySelector('[data-d="edgo"]');if(b)b.disabled=!e.ok}
+const fmtN=n=>Math.round(n).toLocaleString('fr-FR');
+function edBr(v){const e=ED,c=$('edc'),r=c.getBoundingClientRect(),{W,H,G,F}=e.I,x=(v.clientX-r.left)/r.width*W,y=(v.clientY-r.top)/r.height*H,l=e.l||[x,y],n=Math.max(1,Math.ceil(Math.hypot(x-l[0],y-l[1])));e.l=[x,y];const g=c.getContext('2d'),R=e.sz/2,CO={0:'#3a78c8',1:'#8fd36f',2:'#a07a4c',3:'#6fc3ea',4:'#e0561f',5:'#3f8f3a',6:'#8fd36f'};
+ for(let k=1;k<=n;k++){const X=l[0]+(x-l[0])*k/n,Y=l[1]+(y-l[1])*k/n;for(let b=Math.floor(Y-R);b<=Y+R;b++)for(let a=Math.floor(X-R);a<=X+R;a++){if(a<0||b<0||a>=W||b>=H||(a+.5-X)**2+(b+.5-Y)**2>R*R+.3)continue;const i=b*W+a;if(e.br===5){if(G[i]!==1)continue;F[i]=1}else if(e.br===6)F[i]=0;else{G[i]=e.br;if(e.br!==1)F[i]=0}g.fillStyle=CO[e.br];g.fillRect(a*4,b*4,4,4)}}}
+const EDACT={maps:()=>openMaps(mapFirst),isle:k=>openIsle(k==='1'),edt:k=>{ED.tab=k;edDraw()},edb:k=>{ED.br=+k;edDraw()},eds:k=>{ED.sz=+k;edDraw()},
+ edm:k=>{edPush();ED.p.m=+k;ED.I.p=ED.p;if(!ED.own)ED.I=rawIsle(ED.p);else if(+k!==5)for(let i=0;i<ED.I.G.length;i++)if(ED.I.G[i]===4)ED.I.G[i]=3;edDraw()},
+ edz:k=>{edPush();ED.p.t=+k;ED.I=rawIsle(ED.p);ED.own=false;edDraw()},edn:()=>{edPush();ED.p.seed=rndSeed();ED.I=rawIsle(ED.p);ED.own=false;edDraw()},edr:()=>{edPush();const t=ED.p.t;ED.p={...rndParams(),t};ED.I=rawIsle(ED.p);ED.own=false;edDraw()},
+ edv:k=>{edPush();ED.I.G.fill(+k);ED.I.F.fill(0);ED.own=true;ED.br=+k?0:1;edDraw()},edu:()=>{const h=ED.h.pop();if(!h)return;ED.p=h.p;ED.own=h.own;ED.I={W:h.W,H:h.H,G:h.G,F:h.F,p:h.p};edDraw()},
+ edo:()=>{edPush();const{W,H,G,F}=ED.I,sd=rndSeed(),n=noiseF(sd),A=G.slice(),B=F.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=clamp(Math.round(x+(n(x/9,y/9,3)-.5)*13),0,W-1),Y=clamp(Math.round(y+(n(x/9+60,y/9+30,3)-.5)*13),0,H-1);A[y*W+x]=G[Y*W+X];B[y*W+x]=F[Y*W+X]}ondule(A,W,H,mul(sd));ED.I.G=A;ED.I.F=B;ED.own=true;edDraw()},
+ edgo:()=>{if(!ED.ok)return;ED.I.p=ED.p;const c=isleCity((ED.name||'').trim(),ED.I);if(c)startCity(c)}};
+/* installe une nouvelle ville (remplace la ville vide du tout premier lancement) */
+function startCity(c){if(mapFirst&&S.slots.length&&S.slots[0].ad&&S.slots[0].ad.step===0&&!S.st.placed){C=null;S.slots[0]=c;openCity(0)}else{if(S.slots.length>=6){toast('Tu as déjà 6 villes : supprimes-en une dans 🏙️ Mes villes.');return}syncCity();const n0=c.name;let q=2;while(S.slots.some(s=>s.name===c.name))c.name=n0+' '+q++;S.slots.push(c);openCity(S.slots.length-1)}save();advIntro()}
+Object.assign(DACT,EDACT);
 /* écran de choix de la carte */
-let mapSeed=MAPS.map(()=>Math.random()*6),mapFirst=false;
-function openMaps(first){mapFirst=!!first;modal(`<h2>🗺️ ${first?'Bienvenue à Pokéville ! ':''}Choisis ta carte de départ</h2><p class="mu">Partout, on commence à l’ouest au bord de la mer, et chaque étoile ouvre du terrain vers l’est. Le but est le même : 10 étoiles, une par champion, puis la Ligue et le Maître.</p><div class="maps">${MAPS.map((M,k)=>`<div class="mapc" data-d="map:${k}"><canvas width="192" height="120" data-mp="${k}"></canvas><b>${M.ic} ${M.n}</b><em class="df${M.dif==='Facile'?0:M.dif==='Moyen'?1:2}">${M.dif}</em><p>${M.d}</p><p class="mu">✨ ${M.bt}</p>${HAZ[k]?`<p class="mu">${HAZ[k].ic} <b>${HAZ[k].n}</b>. ${HAZ[k].a}</p>`:''}<div class="mpk">${M.p.map(n=>spr(n,40)).join('')}<span>${fmtM(M.m)}</span></div></div>`).join('')}</div><div class="row"><button class="b" data-d="close">${first?'Prendre la presqu’île':'Annuler'}</button></div>`);
- drawSpr();const col=SOLS.map((s,i)=>{const t=document.createElement('canvas');t.width=t.height=1;const x=t.getContext('2d');x.drawImage(ISOL,SX(i)+32,SY(i)+32,32,32,0,0,1,1);const d=x.getImageData(0,0,1,1).data;return`rgb(${d[0]},${d[1]},${d[2]})`});
- document.querySelectorAll('[data-mp]').forEach(c=>{const x=c.getContext('2d'),g=advBase(mapSeed[+c.dataset.mp],+c.dataset.mp);for(let i=0;i<g.length;i++){x.fillStyle=col[g[i]];x.fillRect(i%ADW*2,(i/ADW|0)*2,2,2)}x.fillStyle='#e8412c';x.fillRect(26,56,14,6);x.strokeStyle='#ffe9a0';x.setLineDash([3,3]);x.beginPath();x.moveTo(60,0);x.lineTo(60,120);x.stroke()})}
-function startMap(k){if(mapFirst&&S.slots.length&&S.slots[0].ad&&S.slots[0].ad.step===0&&!S.st.placed){C=null;S.slots[0]=advCity('',k);openCity(0)}else{if(S.slots.length>=6){toast('Tu as déjà 6 villes : supprimes-en une dans 🏙️ Mes villes.');return}syncCity();let nm=MAPS[k].city,q=2;while(S.slots.some(c=>c.name===nm))nm=MAPS[k].city+' '+q++;S.slots.push(advCity(nm,k));openCity(S.slots.length-1)}save();advIntro()}
+let mapSeed=MAPS.map(()=>rndSeed()),mapFirst=false;
+function openMaps(first){mapFirst=!!first;modal(`<h2>🗺️ ${first?'Bienvenue à Pokéville ! ':''}Choisis ta carte de départ</h2><p class="mu">Partout, on commence à l’ouest au bord de la mer, et chaque étoile ouvre du terrain vers l’est. Le but est le même : 10 étoiles, une par champion, puis la Ligue et le Maître.</p><div class="maps"><div class="mapc iso" data-d="isle:1"><span>🎲</span><b>Carte au hasard</b><p>Une île différente à chaque fois. Tu peux relancer autant que tu veux.</p></div><div class="mapc iso" data-d="isle:0"><span>🏝️</span><b>Crée ton île</b><p>Choisis la quantité de terre et d’eau, les collines, les forêts… ou peins ton île au pinceau.</p></div></div><h3>Six cartes toutes prêtes</h3><div class="maps">${MAPS.map((M,k)=>`<div class="mapc" data-d="map:${k}"><canvas width="192" height="120" data-mp="${k}"></canvas><b>${M.ic} ${M.n}</b><em class="df${M.dif==='Facile'?0:M.dif==='Moyen'?1:2}">${M.dif}</em><p>${M.d}</p><p class="mu">✨ ${M.bt}</p>${HAZ[k]?`<p class="mu">${HAZ[k].ic} <b>${HAZ[k].n}</b>. ${HAZ[k].a}</p>`:''}<div class="mpk">${M.p.map(n=>spr(n,40)).join('')}<span>${fmtM(M.m)}</span></div></div>`).join('')}</div><div class="row"><button class="b" data-d="close">${first?'Prendre la presqu’île':'Annuler'}</button></div>`);
+ drawSpr();
+ document.querySelectorAll('[data-mp]').forEach(c=>{const k=+c.dataset.mp,I=preIsle(k,mapSeed[k]),gr=finIsle(I);c.dataset.z=2;const x=drawIsle(c,I,gr);edStart(x,startAt(I,gr),2)})}
+function startMap(k){startCity(sureCity('',{...PRE[k],m:k,t:2,seed:mapSeed[k]}))}
 function newAdventure(){if(S.slots.length>=6){toast('Tu as déjà 6 villes : supprimes-en une dans 🏙️ Mes villes.');return}openMaps(false)}
 function advIntro(){const M=MP();modal(`<h2>${M.ic} Bienvenue à ${C.name} !</h2><p>Tu arrives avec <b>${fmtM(M.m)}</b> et un Centre Pokémon, au bord de la mer. Au début, tu n’as qu’un petit terrain : <b>chaque étoile t’ouvre la suite vers l’est</b>.</p><p>✨ ${M.bt}</p>${HZ()?`<p>${HZ().ic} <b>${HZ().n}</b> : ${HZ().t} ${HZ().a} Tout est dans l’onglet 🛡️ Aménagements.</p>`:''}${M.n==='Archipel'?'<p>🪵 <b>Pontons</b> : dans 🟩 Sols, peins un ponton sur la mer pour relier les îles. Il compte comme une route.</p>':''}
  <p>🏠 <b>Maisons</b> : elles amènent des habitants, donc de l’argent. Un bâtiment ne marche que si un <b>chemin</b> relié au Centre le touche : peins-le dans 🟩 Sols.<br>💚 <b>Caractère</b> : chaque maison et chaque boutique aime quelque chose et n’aime pas autre chose autour d’elle.<br>😊 <b>Confort</b> : boutique, école, décors variés et vue sur la mer remplissent les maisons.<br>❗ <b>Pokémon sauvages</b> : accueille-les. Chaque espèce attire des touristes.<br>🏅 <b>Arène</b> : bats les 8 champions avec les Pokémon de ta ville.<br>⭐ <b>But</b> : 10 étoiles. Une par champion, la 9e contre la Ligue, la 10e contre le Maître. Chacune débloque des constructions.</p><p class="mu">Outil 🔎 Infos : clique sur un bâtiment pour voir ce qu’il lui manque et l’améliorer.</p><div class="row"><button class="b g" data-d="close">C’est parti !</button></div>`)}

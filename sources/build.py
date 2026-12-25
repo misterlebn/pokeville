@@ -1,3 +1,4 @@
+import sys
 import json,re,base64,io,numpy as np
 from PIL import Image
 from collections import deque
@@ -112,6 +113,21 @@ for id,fr,k,z in sinnoh.B:
         o=next(o for o in obs if o['id']=='arene');v=dict(o);v.update(id='pavillonocre',fr='Pavillon ocre',en='Pavillon ocre',s='m');im['pavillonocre']=im['arene'];obs.append(v)
         im['arene']=i;o.update(w=i.width,h=i.height,fw=fw,fh=3);continue
     f=sinnoh.R[id];dec=f[0]=='dec';im['s_'+id]=i;obs.append(dict(id='s_'+id,fr=fr,en=fr,c='dec' if dec else 'bat',s='j' if dec else f[0],w=i.width,h=i.height,fw=fw,fh=2 if dec else 5 if id=='musee' else max(2,min(4,round(i.height/32)-2)),b=1))
+# villes de Hoenn et de Kanto recomposées (dépôts pret)
+sys.path.insert(0,'gba')
+import coupe as GBA;from roles import R as GR_,ID as GI_
+for id,fr,g_,n_,b_ in GBA.B:
+    i=GBA.coupe(id,g_,n_,b_);i=i.resize((i.width*2,i.height*2),0);k=GI_.get(id,'g_'+id)
+    if id=='voiliers':r_=('dec','e',2)
+    else:r_=GR_[id]
+    assert k not in im,k
+    im[k]=i;obs.append(dict(id=k,fr=fr,en=fr,c=r_[0],s=r_[1],w=i.width,h=i.height,fw=max(1,round((i.width-6)/32)),fh=r_[2],b=0 if id in('arche','portail') else 1))
+# Johto (HeartGold / SoulSilver)
+import johto as JO;from rolesj import RJ,IJ
+for id,fr,L_ in JO.J:
+    if id not in RJ:continue
+    r_=RJ[id];i=JO.coupe(id,L_);i=i.resize((i.width*2,i.height*2),0);k=IJ.get(id,'j_'+id);assert k not in im,k
+    im[k]=i;obs.append(dict(id=k,fr=fr,en=fr,c=r_[0],s=r_[1],w=i.width,h=i.height,fw=max(1,round((i.width-6)/32)),fh=r_[2],b=0 if id in('archeJ',) else 1))
 # falaises avec grotte
 from falaise import FAL,falaise
 for a_,fr,pos,g_,r_ in FAL:
@@ -172,7 +188,7 @@ def rep(a,b_,n=1):
 j=json.dumps({'objets':[{k:o[k] for k in('id','fr','en','c','s','x','y','w','h','fw','fh','b','an') if k in o} for o in obs],'sols':sols},ensure_ascii=False,separators=(',',':'),default=int)
 s=re.sub(r'const META=\{.*\};?\n',lambda m:'const META='+j+';\n',s,count=1)
 s=re.sub(r'(const IMG=\{objets:")[A-Za-z0-9+/=]+(",sols:")[A-Za-z0-9+/=]+',lambda m:m[1]+bo+m[2]+bs,s,count=1)
-rep("VERSION='V00.02'","VERSION='V00.11'")
+rep("VERSION='V00.02'","VERSION='V00.15'")
 # --- sols avec vraies bordures
 a=s.index("const PATHS=new Set(");e=s.index("function groundAll(){")
 s=s[:a]+r'''/* Chaque sol a ses vraies bordures (planche 3x3 + angles rentrants 2x2) ; on dessine chaque case par quarts de 16 px. */
@@ -306,7 +322,7 @@ rep("mg.drawImage(gcv,0,0,160,120);","const mf=160/MW;mg.drawImage(gcv,0,0,160,m
 rep("mg.fillRect(o.x*2.5,(o.y-m.fh+1)*2.5,m.fw*2.5,m.fh*2.5)}","mg.fillRect(o.x*mf,(o.y-m.fh+1)*mf,m.fw*mf,m.fh*mf)}if(bound()<MW){mg.fillStyle='rgba(16,28,44,.55)';mg.fillRect(bound()*mf,0,160,mini.height)}")
 rep("mg.strokeRect(cam.x/TS*2.5,cam.y/TS*2.5,VW/cam.z/TS*2.5,VH/cam.z/TS*2.5)","mg.strokeRect(cam.x/TS*mf,cam.y/TS*mf,VW/cam.z/TS*mf,VH/cam.z/TS*mf)")
 rep("x=(e.clientX-r.left)/2.5*TS,y=(e.clientY-r.top)/2.5*TS;","x=(e.clientX-r.left)/r.width*MW*TS,y=(e.clientY-r.top)/r.height*MH*TS;")
-rep("function camFit(){","function camFit(){if(A()){cam.z=VW<700?.9:1.25;cam.x=17*TS-VW/2/cam.z;cam.y=30*TS-VH/2/cam.z;clampCam();return}")
+rep("function camFit(){","function camFit(){if(A()){cam.z=VW<700?.9:1.25;const s0=C.ad.s0||[13,30];cam.x=(s0[0]+4)*TS-VW/2/cam.z;cam.y=s0[1]*TS-VH/2/cam.z;clampCam();return}")
 # villes
 rep("gr=dec(c.g);const col","W=c.W||64,H=c.H||48,gr=dec(c.g,W*H);const col")
 rep("const sx=cvs.width/MW,sy=cvs.height/MH;for(let y=0;y<MH;y++)for(let i=0;i<MW;i++){x.fillStyle=col[gr[y*MW+i]]","const sx=cvs.width/W,sy=cvs.height/H;for(let y=0;y<H;y++)for(let i=0;i<W;i++){x.fillStyle=col[gr[y*W+i]]")
@@ -314,7 +330,7 @@ rep("new:k=>{syncCity();","new:k=>{if(k==='adv'){newAdventure();return}syncCity(
 rep("S.slots.length:''),k));openCity(","S.slots.length:''),k));MW=mw;MH=mh;openCity(")
 rep('<h3>Nouvelle ville</h3><div class="row">','<h3>Nouvelle aventure</h3><div class="row"><button class="b on" data-d="new:adv">🧭 Aventure : choisir une carte</button></div><p class="mu">10 étoiles à gagner : 8 champions, la Ligue et le Maître. 6 cartes au choix : presqu’île, forêt, archipel, neige, désert ou volcan.</p><h3>Nouvelle ville libre</h3><div class="row">')
 rep("<div><b>${c.name}</b><br><span class=\"mu\">","<div><b>${c.ad?'🧭 ':''}${c.name}</b><br><span class=\"mu\">${c.ad?`Aventure · ${c.ad.st} ⭐ · ${c.ad.bd} 🏅 · `:''}")
-rep("slots:[blankCity('Bourg Départ','village')]","slots:[advCity('Cap Pikachu',0),blankCity('Bourg Départ','village')],advIntro:1")
+rep("slots:[blankCity('Bourg Départ','village')]","slots:[sureCity('Cap Pikachu',{...PRE[0],m:0,t:2,seed:rndSeed()}),blankCity('Bourg Départ','village')],advIntro:1")
 rep("S.opt=Object.assign(f.opt,o.opt||{});return}","S.opt=Object.assign(f.opt,o.opt||{});if(!o.advIntro)S.advIntro=0;return}")
 rep("const DACT={close:()=>dlg.close(),","const DACT={close:()=>dlg.close(),map:k=>startMap(+k),amg:()=>{dlg.close();cat='amg';sub='';search='';tool='place';selDefault();const f=itemsFor()[0];if(f)sel={k:f.k,id:f.id};$('items').scrollLeft=0;ui()},gyms:()=>openGyms(),gym:k=>gym(+k),dojo:()=>openDojo(),ligue:k=>{if(!(AST.kind.ligue||[]).length){toast('🏆 Il faut le Stade Pokémon.');return}ligue(+k||0)},maitre:()=>maitre(),guide:()=>guideC(),\n pk:n=>{n=+n;const P=FT.pick;if(P.includes(n))P.splice(P.indexOf(n),1);else if(P.length<3)P.push(n);const t=dlg.scrollTop;pickTeam();dlg.scrollTop=t},fight:()=>{FT.my=FT.pick.map(n=>({n,f:1}));round()},send:j=>{duel(+j);afterDuel()},again:()=>{const o=FT;startFight(o.op.map(q=>q.n),o.mul0,o.name,o.sub,o.done)},\n tr:n=>{if(!n)return;n=+n;const l=lvOf(n),p=trP(l);if(l>=maxTr())return;if(C.ad.m<p){toast('💰 Pas assez d’argent.');return}C.ad.m-=p;C.ad.tr[n]=l+1;sfx('ok');save();hud();const t=dlg.scrollTop;openDojo();dlg.scrollTop=t},\n up:()=>{const o=SELO,p=upPrice(o);if(C.ad.m<p||(o.l||0)>=2||C.ad.st<UPS[o.l||0])return;pushUndo();pay(p);o.l=(o.l||0)+1;sfx('new');burst((o.x+OB[o.id].fw/2)*TS,o.y*TS-30);advCalc();save();hud();openInfo(o)},")
 rep("if(!S.seen){S.seen=1;save();setTimeout(()=>modal(","if(!S.seen){S.seen=1;save();setTimeout(()=>openMaps(true),600)}else if(!S.advIntro){S.advIntro=1;save();setTimeout(()=>modal(`<h2>🧭 Nouveau : le mode Aventure</h2><p>Choisis une <b>carte de départ</b> au bord de la mer (6 au choix) et agrandis ta ville : argent, habitants, 10 étoiles, 8 champions et la Ligue Pokémon.</p><p>Tes villes actuelles ne changent pas : elles restent en mode libre.</p><div class=\"row\"><button class=\"b g\" data-d=\"new:adv\">🧭 Commencer l’aventure</button><button class=\"b\" data-d=\"close\">Plus tard</button></div>`),600)}if(false){setTimeout(()=>modal(")
@@ -339,6 +355,30 @@ rep("}#mini{display:none}","}#mini{display:none}#hud{max-width:calc(100% - 70px)
 rep(" <h3>Sauvegarde</h3>"," <h3>🧭 Aventure</h3><p>Relie tes maisons au Centre Pokémon par une route, rends-les confortables et accueille des Pokémon. Chaque étoile ouvre du terrain vers l’est. Un bâtiment ne marche que si un chemin relié au Centre Pokémon le touche. Chaque maison et chaque boutique a son caractère : elle aime certaines choses autour d’elle, et pas d’autres (outil 🔎 Infos). <b>10 étoiles</b> : une par champion (8), la 9e contre la Ligue, la 10e contre le Maître.</p>\n <h3>Sauvegarde</h3>")
 for k in('banc','tonneau','caisse','jardiniere','rocher2','arche2','buisson','panneau','auberge','port','magasin','phare3','grandchalet','fontaine1','voilier','massif','stand1'):im[k].save(f'/tmp/k_{k}.png')
 
+rep("['bat','🏠 Bâtiments'],","['ter','⛏️ Chantier'],['bat','🏠 Bâtiments'],")
+rep("CATS.filter(c=>!A()||c[0]!=='hab')","CATS.filter(c=>A()?c[0]!=='hab':c[0]!=='ter')")
+rep("if(cat==='sol')h+='<span class=\"sep\"></span>'+[1,3,5]","if(cat==='sol'||cat==='ter')h+='<span class=\"sep\"></span>'+(cat==='ter'?[3,5,7,9]:[1,3,5])")
+rep("['place',cat==='sol'?'🖌️ Peindre':'✏️ Placer']","['place',cat==='sol'?'🖌️ Peindre':cat==='ter'?'⛏️ Creuser et bâtir':'✏️ Placer']")
+rep("function selDefault(){if(cat==='sol')","function selDefault(){if(cat==='ter'){sel={k:'ter',id:'pioche'};if(brush<3)brush=3}else if(cat==='sol')")
+rep("function itemsFor(){if(cat==='sol')","function itemsFor(){if(cat==='ter')return Object.entries(TER).map(([id,t])=>({k:'ter',id,n:t[1],p:C.ad.st<t[2]?null:t[3],z:C.ad.st<t[2]?t[2]:0}));if(cat==='sol')")
+rep(":it.p!=null?",":it.z?`<i class=\"pr lk\">🔒${it.z}⭐</i>`:it.p!=null?")
+rep("function drawThumb(c){const[k,id]=c.dataset.th.split(':'),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,72,62);","function drawThumb(c){const[k,id]=c.dataset.th.split(':'),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,72,62);if(k==='ter'){const q={pioche:SI.colline,terre:SI[MP().g],seau:SI.eau,roche:SI.colline}[id],p=SK[q]==='plein';x.drawImage(ISOL,SX(q),SY(q),p?64:96,p?64:96,6,6,60,54);x.font='36px sans-serif';x.textAlign='center';x.fillText(TER[id][0],36,46);return}")
+rep("if(sel.k==='sol'){pushUndo();painting=true;","if(sel.k==='ter'&&C.ad.st<TER[sel.id][2]){toast(terInfo());sfx('no');return}if(sel.k==='ter')terBase();if(sel.k==='sol'||sel.k==='ter'){pushUndo();painting=true;")
+rep("if(painting){painting=false;","if(painting){painting=false;if(sel.k==='ter')terEnd();")
+rep("function paint(c){","function paint(c){if(sel.k==='ter'){if(!lastCell||lastCell.x!==c.x||lastCell.y!==c.y)terra(c);return}")
+rep("else if((tool==='place'||tool==='fill')&&sel.k==='sol'){","else if(tool==='place'&&sel.k==='ter'){const ok=C.ad.st>=TER[sel.id][2];g.fillStyle=ok?'rgba(255,240,150,.4)':'rgba(255,80,80,.3)';for(const i of terCells(hover))g.fillRect(i%MW*TS,(i/MW|0)*TS,TS,TS)}\n  else if((tool==='place'||tool==='fill')&&sel.k==='sol'){")
+rep("&&sel.k!=='obj'&&sel.k!=='sol'&&hover","&&sel.k!=='obj'&&sel.k!=='sol'&&sel.k!=='ter'&&hover")
+rep("h||(sel.k==='sol'?","h||(sel.k==='ter'?terInfo():sel.k==='sol'?")
+rep("p:C.p,h:C.h,sp:A()?C.ad.sp:0}","p:C.p,h:C.h,sp:A()?C.ad.sp:0,b:A()?C.ad.b:undefined}")
+rep("if(A()){C.ad.m+=C.ad.sp-o.sp;C.ad.sp=o.sp}","if(A()){C.ad.m+=C.ad.sp-o.sp;C.ad.sp=o.sp;if(o.b)C.ad.b=o.b;BASEC=null}")
+rep("if(A()&&cat==='hab'){","if(A()?cat==='hab':cat==='ter'){")
+rep(".slot.on{",".mapc.iso{background:#dff3ff;align-items:center;text-align:center}.mapc.iso>span{font-size:40px;line-height:1.1}#edc{width:100%;display:block;border:3px solid var(--ink);border-radius:10px;image-rendering:pixelated;touch-action:none;cursor:crosshair}#edi{margin:6px 0;font-weight:700}.eds{display:grid;gap:7px;margin:8px 0}.eds label{display:grid;grid-template-columns:1fr minmax(110px,1.6fr) 1fr;gap:8px;align-items:center;font-size:13px}.eds label span:first-child{text-align:right}.eds input{width:100%}#edname{flex:1;min-width:130px;font:inherit;padding:8px;border:3px solid var(--ink);border-radius:9px}.slot.on{")
+rep("up:()=>{const o=SELO,p=upPrice(o);if(C.ad.m<p||(o.l||0)>=2||C.ad.st<UPS[o.l||0])return;pushUndo();pay(p);o.l=(o.l||0)+1;","col:k=>{const o=SELO;if(!o||k===o.id)return;pushUndo();if(!swapLook(o,k)){undoS.pop();toast('🎨 Pas assez de place ici pour cette couleur.');return}sfx('put');save();hud();openInfo(o)},up:k=>{const o=SELO,g=k==='0'?0:1;if(C.ad.m<upPrice(o,g)||(o.l||0)>=2||C.ad.st<upSt(o,g))return;pushUndo();const n=g&&upNext(o);if(!upDo(o,g)){undoS.pop();toast(`🏗️ Il lui faut ${OB[n].fw} cases de large sur ${OB[n].fh} pour grandir. Fais de la place, ou garde la même allure.`);sfx('no');return}")
+rep(".includes(q))).map(o=>({k:'obj',id:o.id,n:o.fr,a:A()&&AI_(o.id),h:A()&&hzGives(o.id)}))",".includes(q))&&!(A()&&HID.has(o.id))).map(o=>{const v=A()?colOf(o.id):[],id=v.length>1?COLS[o.id]||o.id:o.id;return{k:'obj',id,n:OB[id].fr,a:A()&&AI_(o.id),h:A()&&hzGives(o.id),v:v.length>1?v.length:0}})")
+rep("${it.h?`<i class=\"hz\">${HZ().ic} ${it.h} %</i>`:''}","${it.h?`<i class=\"hz\">${HZ().ic} ${it.h} %</i>`:it.v?`<i class=\"hz\">🎨 ${it.v}</i>`:''}")
+rep("else if(t.dataset.k){sel=","else if(t.dataset.k==='obj'&&A()&&tool==='place'&&t.dataset.id===sel.id&&colOf(sel.id).length>1){const v=colOf(sel.id),n=v[(v.indexOf(sel.id)+1)%v.length];COLS[v[0]]=n;sel={k:'obj',id:n}}\n else if(t.dataset.k){sel=")
+_a=s.index('let ALPHA=null;function alphaAt(');_b=s.index('\n',_a);s=s[:_a]+'let ALPHA={};function alphaAt(m,px,py){let q=ALPHA[m.id];if(!q){const c=document.createElement("canvas");c.width=m.w;c.height=m.h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(IO,m.x,m.y,m.w,m.h,0,0,m.w,m.h);const d=x.getImageData(0,0,m.w,m.h).data;q=ALPHA[m.id]=new Uint8Array(m.w*m.h);for(let i=0;i<q.length;i++)q[i]=d[i*4+3]}return q[py*m.w+px]>20}'+s[_b:]
+rep("<h3>Sauvegarde</h3>",'<h3>Crédits</h3><p class="mu">Jeu de fan gratuit et non officiel. Pokémon, les personnages et les images des jeux appartiennent à <b>Nintendo, Creatures Inc. et GAME FREAK</b>.<br><b>Villes de Hoenn et de Kanto</b> : images de Pokémon Émeraude, Rouge Feu et Vert Feuille, lues grâce aux projets <a href="https://github.com/pret/pokeemerald" target="_blank" rel="noopener">pokeemerald</a> et <a href="https://github.com/pret/pokefirered" target="_blank" rel="noopener">pokefirered</a> de l’équipe <b>pret</b> et de ses contributeurs.<br><b>Bâtiments de Johto</b> : images de HeartGold et SoulSilver, planche « HGSS for RMXP » de <a href="https://www.deviantart.com/sirmaio/art/HGSS-for-RMXP-837574941" target="_blank" rel="noopener">SirMaIo</a>, version transparente de <a href="https://github.com/jls-dchrn/HGSS_pokemon_tileset" target="_blank" rel="noopener">jls-dchrn</a>.<br><b>Autres images</b> : Pokémon Essentials, PokeAPI et planches de fans, dont TerribleJared, Magiscarf et Taragonia.</p><h3>Sauvegarde</h3>')
 # ---------- V00.11 : pointeur, visiteurs ----------
 rep("function anchorFor(id,c){const m=OB[id];return{x:c.x-Math.floor((m.fw-1)/2),y:c.y}}","""/* l'objet se centre sous le pointeur ; un objet attrapé garde l'endroit où on l'a pris */
 function anchorFor(id,c){const m=OB[id];if(dragObj&&dragObj.t==='o'&&dragObj.ox!=null&&c.wx!=null)return{x:Math.round((c.wx-dragObj.ox)/TS),y:Math.round((c.wy-dragObj.oy)/TS)};if(c.wx==null)return{x:c.x-Math.floor((m.fw-1)/2),y:c.y};return{x:Math.round(c.wx/TS-m.fw/2),y:Math.round(c.wy/TS+m.fh/2)-1}}
@@ -378,4 +418,5 @@ rep("toast(`❗ Un ${pname(pick)} sauvage visite ta ville !","toast(`❗ Un ${pn
 rep(".slot.on{",".trt{clear:both;background:#e6f6d8;border:2px solid #7fae5a;border-radius:10px;padding:7px 10px;margin:8px 0;font-size:13.5px;line-height:1.5}.slot.on{")
 _i=s.index("if(SUBS[cat])h+=");_j=s.index("if(cat!=='sol'&&cat!=='hab')h+=`<input");_k=s.index("\n",_j);assert _i<_j<_k and _j-_i<400
 s=s[:_i]+s[_j:_k]+"\n "+s[_i:_j].rstrip()+s[_k:]
+rep("if(cat!=='sol'&&cat!=='hab')h+=`<input","if(cat!=='sol'&&cat!=='hab'&&cat!=='ter')h+=`<input")
 open('index.html','w',encoding='utf8').write(s);print('jeu',len(s))

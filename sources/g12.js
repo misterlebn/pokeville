@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1500,height:950}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('file:///home/claude/pv/index.html');await p.waitForTimeout(1500);
+console.log(await p.evaluate(()=>{dlg.close();S.advIntro=1;S.slots=[advCity('Vitrine',0)];openCity(0);dlg.close();const a=C.ad;a.m=9e8;a.st=10;a.won=1;a.step=9;visT=1e9;const out={};
+ const N=OBL.filter(o=>/^g_|^etal_(o|j|t|f)|^massif_|^fontaine_merou|^lampe_merou|^arbre_(alg|par)|^bateau_poi/.test(o.id));out.n=N.length;
+ const mc=OBL.filter(o=>o.c==='bat'&&['mais','com'].includes(AI_(o.id).k));out.sans=mc.filter(o=>!TRT[o.id]).map(o=>o.id);out.faux=Object.keys(TRT).filter(k=>!OB[k]||!['mais','com'].includes(AI_(k).k));const u={};for(const k in TRT){const q=AI_(k).k+TRT[k];(u[q]=u[q]||[]).push(k)}out.doubles=Object.values(u).filter(v=>v.length>1);
+ OBJS=OBJS.filter(o=>o.id==='centre');rebuildOcc();out.refus=[];for(const m of N){let ok=0;for(let y=3;y<MH&&!ok;y++)for(let x=0;x<bound()&&!ok;x++)if(!advWhy(m.id,x,y))ok=1;if(!ok)out.refus.push(m.id)}
+ out.etoiles=N.filter(o=>o.c==='bat').map(o=>o.fr+' '+AI_(o.id).st+'⭐ '+AI_(o.id).c+'₽ '+AI_(o.id).k+AI_(o.id).v).join('; ');
+ // vitrine
+ for(let i=0;i<GR.length;i++)GR[i]=SI.herbe;let x=2,y=0,h=0;const L=N.slice().sort((p,q)=>q.h-p.h);let rows=[],r=[];for(const m of L){const w=Math.ceil(m.w/32)+1;if(x+w>94){rows.push(r);r=[];x=2}r.push([m,x]);x+=w}rows.push(r);y=2;OBJS=[];for(const R of rows){const H=Math.max(...R.map(q=>Math.ceil(q[0].h/32)));y+=H;for(const[m,X]of R)OBJS.push({id:m.id,x:X,y});y+=1}
+ rebuildOcc();groundAll();out.y=y;advCalc=()=>AST;const c=document.createElement('canvas');c.width=MW*TS;c.height=Math.min(MH,y+1)*TS;const g2=c.getContext('2d');g2.drawImage(gcv,0,0);for(const d of drawList())if(d.t==='o'){const m=OB[d.o.id];g2.drawImage(IO,m.x,m.y,m.w,m.h,Math.round(d.o.x*TS+(m.fw*TS-m.w)/2),(d.o.y+1)*TS-m.h,m.w,m.h)}const c2=document.createElement('canvas');c2.width=c.width/1.6;c2.height=c.height/1.6;const g3=c2.getContext('2d');g3.drawImage(c,0,0,c2.width,c2.height);window.IMGV=c2.toDataURL('image/jpeg',.88);return JSON.stringify(out,0,1)}));
+require('fs').writeFileSync('/tmp/vitrine.jpg',Buffer.from((await p.evaluate(()=>IMGV)).split(',')[1],'base64'));await b.close()})()
