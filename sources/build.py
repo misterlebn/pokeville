@@ -172,7 +172,7 @@ def rep(a,b_,n=1):
 j=json.dumps({'objets':[{k:o[k] for k in('id','fr','en','c','s','x','y','w','h','fw','fh','b','an') if k in o} for o in obs],'sols':sols},ensure_ascii=False,separators=(',',':'),default=int)
 s=re.sub(r'const META=\{.*\};?\n',lambda m:'const META='+j+';\n',s,count=1)
 s=re.sub(r'(const IMG=\{objets:")[A-Za-z0-9+/=]+(",sols:")[A-Za-z0-9+/=]+',lambda m:m[1]+bo+m[2]+bs,s,count=1)
-rep("VERSION='V00.02'","VERSION='V00.10'")
+rep("VERSION='V00.02'","VERSION='V00.11'")
 # --- sols avec vraies bordures
 a=s.index("const PATHS=new Set(");e=s.index("function groundAll(){")
 s=s[:a]+r'''/* Chaque sol a ses vraies bordures (planche 3x3 + angles rentrants 2x2) ; on dessine chaque case par quarts de 16 px. */
@@ -256,7 +256,7 @@ rep("function dec(s){const a=new Array(MW*MH)","function dec(s,n=MW*MH){const a=
 rep("let OCC=new Int16Array(MW*MH);","let OCC=new Int16Array(MW*MH);\nfunction dims(w,h){w=w||64;h=h||48;if(w!==MW||h!==MH||gcv.width!==w*TS){MW=w;MH=h;OCC=new Int16Array(MW*MH);gcv.width=MW*TS;gcv.height=MH*TS;mini.height=Math.round(160*MH/MW)}}")
 rep("C=S.slots[S.cur];GR=dec(C.g);OBJS=C.o.filter(o=>OB[o[0]]).map(o=>({id:o[0],x:o[1],y:o[2]}));","C=S.slots[S.cur];dims(C.W,C.H);CIT=[];BOATS=[];GR=dec(C.g);for(const o of C.o)if(ALIAS[o[0]])o[0]=ALIAS[o[0]];OBJS=C.o.filter(o=>OB[o[0]]).map(o=>o[3]?{id:o[0],x:o[1],y:o[2],l:o[3]}:{id:o[0],x:o[1],y:o[2]});AST={};if(A()&&cat==='hab'){cat='bat';selDefault()}")
 rep("C.o=OBJS.map(o=>[o.id,o.x,o.y]);","C.o=OBJS.map(o=>o.l?[o.id,o.x,o.y,o.l]:[o.id,o.x,o.y]);")
-rep("habCalc();camFit();ui()}","if(A()){adv10();adv100();rebuildOcc();advCalc()}habCalc();camFit();ui();hud()}")
+rep("habCalc();camFit();ui()}","if(A()){adv10();adv100();adv11();rebuildOcc();advCalc()}habCalc();camFit();ui();hud()}")
 rep("return JSON.stringify({g:C.g,o:C.o,p:C.p,h:C.h})}","return JSON.stringify({g:C.g,o:C.o,p:C.p,h:C.h,sp:A()?C.ad.sp:0})}")
 rep("function restore(js){const o=JSON.parse(js);","function restore(js){const o=JSON.parse(js);if(A()){C.ad.m+=C.ad.sp-o.sp;C.ad.sp=o.sp}const vis0=VIS;")
 rep("const cam0={...cam};openCity(S.cur);Object.assign(cam,cam0);save()}","const cam0={...cam},u=undoS,d=redoS;openCity(S.cur);Object.assign(cam,cam0);undoS=u;redoS=d;VIS=vis0;ui();save()}")
@@ -264,9 +264,9 @@ rep("function undo(){if(!undoS.length)return;","function undo(){if(!undoS.length
 rep("function redo(){if(!redoS.length)return;","function redo(){if(!redoS.length)return;if(A()&&C.ad.m+C.ad.sp-JSON.parse(redoS[redoS.length-1]).sp<0){toast('💰 Pas assez d’argent.');return}")
 rep("function canPlace(id,x,y){const m=OB[id];","function canPlace(id,x,y,mv){const m=OB[id];if(A())return !advWhy(id,x,y,mv);")
 rep("ok:canPlace(dragObj.o.id,a.x,a.y)}","ok:canPlace(dragObj.o.id,a.x,a.y,1)}")
-rep("if(canPlace(d.o.id,a.x,a.y)){","if(canPlace(d.o.id,a.x,a.y,1)){");rep("OBJS.push(d.o);rebuildOcc();sfx('put')}","OBJS.push(d.o);rebuildOcc();aDirty=1;if(A()){advLink(d.o);advCalc()}sfx('put')}")
+rep("if(canPlace(d.o.id,a.x,a.y)){","if(canPlace(d.o.id,a.x,a.y,1)){");rep("OBJS.push(d.o);rebuildOcc();sfx('put')}","OBJS.push(d.o);rebuildOcc();aDirty=1;if(A())advCalc();sfx('put')}")
 rep("if(!canPlace(sel.id,a.x,a.y)){sfx('no');return}pushUndo();","if(!canPlace(sel.id,a.x,a.y)){sfx('no');if(A())toast(advWhy(sel.id,a.x,a.y));return}pushUndo();if(A())pay(price(sel.id));")
-rep("sfx('put');habCalc();save();return}\n if(sel.k==='poke'){","sfx('put');if(A())advLink(OBJS[OBJS.length-1]);habCalc();if(A()){advCalc();hud()}save();return}\n if(sel.k==='poke'){if(A()&&PK.some(p=>p.n===sel.id)){toast(`${pname(sel.id)} est déjà dans ta ville.`);sfx('no');return}")
+rep("sfx('put');habCalc();save();return}\n if(sel.k==='poke'){","sfx('put');habCalc();if(A()){advCalc();const o=OBJS[OBJS.length-1];if(OB[o.id].c==='bat'&&!o.ok&&!(placeAt.t>Date.now()-9000)){placeAt.t=Date.now();toast('🛣️ Il ne marche pas encore : peins un chemin relié au Centre jusqu’à lui.')}hud()}save();return}\n if(sel.k==='poke'){if(A()&&PK.some(p=>p.n===sel.id)){toast(`${pname(sel.id)} est déjà dans ta ville.`);sfx('no');return}")
 rep("if(GR[i]!==s){GR[i]=s;ch++}","if(GR[i]!==s){if(A()){if(advPaint(i,s))ch++}else{GR[i]=s;ch++}}")
 rep("if(GR[i]!==t)continue;GR[i]=s;n++;","if(GR[i]!==t)continue;if(A()){if(n>=400||!advPaint(i,s))continue}else GR[i]=s;n++;")
 rep("if(d){if(d.t==='o'){OBJS=OBJS.filter(o=>o!==d.o);rebuildOcc()}","if(d&&A()&&d.t==='o'){if(d.o.x>=bound()){if(first)toast('🌲 Ce terrain n’est pas encore à toi.');return}if(!first&&OB[d.o.id].c==='bat')return;if(d.o.id==='centre'&&OBJS.filter(o=>o.id==='centre').length<2){if(first)toast('🏥 Garde au moins un Centre Pokémon.');return}const p=price(d.o.id)*(1+.5*(d.o.l||0))/2;pay(-Math.round(p));if(p>=20)toast(`♻️ +${fmtM(p)}`)}\n if(d){if(d.t==='o'){OBJS=OBJS.filter(o=>o!==d.o);rebuildOcc()}")
@@ -336,8 +336,46 @@ rep("canAuto:()=>S.st.placed>5","canAuto:()=>S.st.placed>8")
 rep('<main id="stage"><canvas id="cv"></canvas>','<main id="stage"><canvas id="cv"></canvas><div id="hud"></div><div id="adv"></div>')
 rep("#hint{position:absolute;left:50%;top:8px;","#hud{position:absolute;left:66px;top:8px;display:none;gap:5px;flex-wrap:wrap;max-width:calc(100% - 250px);z-index:2}#hud .b{padding:4px 8px;min-height:30px;font-size:13px}#hud small{opacity:.7;font-weight:600}\n#adv{position:absolute;left:10px;top:66px;width:250px;display:none;z-index:2;background:#fbf1d8f2;border:3px solid var(--ink);border-radius:10px;font-size:12.5px;line-height:1.25;overflow:hidden}#adv .ah{font-weight:800;padding:5px 9px;cursor:pointer;background:var(--gold)}#adv .rq{padding:5px 9px;border-top:2px solid #22180f22}#adv .rq span{font-weight:700;display:block}#adv small{opacity:.8}#adv a{text-decoration:underline;cursor:pointer}#adv .st{padding:6px 9px;border-top:2px solid #22180f55;background:#fff8e6}#adv .ok{color:#2a7a34}\n.it .hz{position:absolute;top:2px;left:2px;right:auto;font-style:normal;font-size:11px;font-weight:800;background:#e6f6ea;color:#1c5a2a;border-radius:6px;padding:0 4px}.hzl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.hzl div{border:2px solid #22180f33;border-radius:8px;padding:6px;font-size:12.5px;background:#fff8e6}\n.it .pr{top:auto;bottom:27px;right:2px;background:#22180fd0;color:#ffe27a;border-radius:6px;padding:0 4px;font-size:10px;font-weight:800;line-height:14px}.it .pr.lk{background:#7a2a20e0;color:#fff}\n.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:8px}.mapc{border:3px solid var(--ink);border-radius:12px;background:#fff8e6;padding:7px;cursor:pointer;font-size:12.5px;position:relative;display:flex;flex-direction:column}.mapc:hover{background:#ffe7a1}.mapc canvas[data-mp]{width:100%;border-radius:7px;border:2px solid var(--ink);image-rendering:pixelated;margin-bottom:4px}.mapc b{font-size:15px}.mapc p{margin:3px 0}.mapc em{position:absolute;top:13px;right:13px;font-style:normal;font-weight:800;font-size:11px;border-radius:7px;padding:1px 7px;color:#fff;background:#2f8f4a}.mapc .df1{background:#c47a00}.mapc .df2{background:#c03a28}.mpk{display:flex;align-items:center;margin-top:auto}.mpk canvas{image-rendering:pixelated}.mpk span{margin-left:auto;font-weight:800}\n.team{display:flex;gap:8px;justify-content:center;text-align:center;font-size:13px}.team>div{flex:1;border:3px solid var(--ink);border-radius:10px;background:#fff8e6;padding:6px}.team .ko{opacity:.4;filter:grayscale(1)}.team canvas,.pick canvas{image-rendering:pixelated}.dex.pick{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.dex.pick div{cursor:pointer}.dex.pick .sel{background:var(--gold)}.dex.pick .no2{opacity:.5}\n#hint{position:absolute;left:50%;top:48px;")
 rep("}#mini{display:none}","}#mini{display:none}#hud{max-width:calc(100% - 70px)}#hud .b{font-size:11.5px;padding:3px 6px;min-height:26px}#adv{top:96px;width:210px;font-size:11.5px}#hint{top:auto;bottom:8px}")
-rep(" <h3>Sauvegarde</h3>"," <h3>🧭 Aventure</h3><p>Relie tes maisons au Centre Pokémon par une route, rends-les confortables et accueille des Pokémon. Chaque étoile ouvre du terrain vers l’est. Chaque bâtiment doit être relié à la route : un petit chemin se trace tout seul. <b>10 étoiles</b> : une par champion (8), la 9e contre la Ligue, la 10e contre le Maître.</p>\n <h3>Sauvegarde</h3>")
+rep(" <h3>Sauvegarde</h3>"," <h3>🧭 Aventure</h3><p>Relie tes maisons au Centre Pokémon par une route, rends-les confortables et accueille des Pokémon. Chaque étoile ouvre du terrain vers l’est. Un bâtiment ne marche que si un chemin relié au Centre Pokémon le touche. Chaque maison et chaque boutique a son caractère : elle aime certaines choses autour d’elle, et pas d’autres (outil 🔎 Infos). <b>10 étoiles</b> : une par champion (8), la 9e contre la Ligue, la 10e contre le Maître.</p>\n <h3>Sauvegarde</h3>")
 for k in('banc','tonneau','caisse','jardiniere','rocher2','arche2','buisson','panneau','auberge','port','magasin','phare3','grandchalet','fontaine1','voilier','massif','stand1'):im[k].save(f'/tmp/k_{k}.png')
+
+# ---------- V00.11 : pointeur, visiteurs ----------
+rep("function anchorFor(id,c){const m=OB[id];return{x:c.x-Math.floor((m.fw-1)/2),y:c.y}}","""/* l'objet se centre sous le pointeur ; un objet attrapé garde l'endroit où on l'a pris */
+function anchorFor(id,c){const m=OB[id];if(dragObj&&dragObj.t==='o'&&dragObj.ox!=null&&c.wx!=null)return{x:Math.round((c.wx-dragObj.ox)/TS),y:Math.round((c.wy-dragObj.oy)/TS)};if(c.wx==null)return{x:c.x-Math.floor((m.fw-1)/2),y:c.y};return{x:Math.round(c.wx/TS-m.fw/2),y:Math.round(c.wy/TS+m.fh/2)-1}}
+/* un Pokémon se pose sous le pointeur : le pointeur vise le corps, pas les pieds */
+function actCell(c){const ox=dragObj&&dragObj.ox!=null?dragObj.ox:0,oy=dragObj&&dragObj.ox!=null?dragObj.oy:-14,x=(c.wx-ox)/TS,y=(c.wy-oy)/TS;return{x:Math.floor(x),y:Math.floor(y),fx:x,fy:y}}
+/* zone visible d'un personnage, mesurée sur son image */
+const ABOX={};function actBox(key,dir){const k=key+':'+dir;if(ABOX[k])return ABOX[k];const im=sheet(key);if(!im)return[14,10,50,58];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,dir*64,64,64,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let a=64,b=64,e=-1,f=-1;for(let i=0;i<4096;i++)if(d[i*4+3]>20){const X=i%64,Y=i>>6;a=Math.min(a,X);b=Math.min(b,Y);e=Math.max(e,X);f=Math.max(f,Y)}return ABOX[k]=e<0?[14,10,50,58]:[a,b,e+1,f+1]}
+function actRect(a,key){const b=actBox(key,a.dir||0),X=a.x*TS-32,Y=a.y*TS-48;return[X+b[0],Y+b[1],X+b[2],Y+b[3]]}
+const inAct=(a,key,wx,wy,m=5)=>{const r=actRect(a,key);return wx>=r[0]-m&&wx<=r[2]+m&&wy>=r[1]-m&&wy<=r[3]+m};
+function visAt(wx,wy){let b=null;for(const v of VIS){if(!inAct(v,v.n,wx,wy,8)&&!(Math.abs(wx-v.x*TS)<14&&wy>v.y*TS-72&&wy<v.y*TS-40))continue;const d=Math.hypot(wx-v.x*TS,wy-(v.y*TS-16));if(!b||d<b[0])b=[d,v]}return b&&b[1]}""")
+rep("else{const a=d.a;if(Math.abs(wx-a.x*TS)<18&&wy>a.y*TS-44&&wy<a.y*TS+6)return d}}return null}","else if(inAct(d.a,d.t==='h'?d.a.k:d.a.n,wx,wy))return d}return null}")
+rep("const vh=VIS.find(v=>Math.abs(c.wx-v.x*TS)<22&&c.wy>v.y*TS-48&&c.wy<v.y*TS+8);","const vh=visAt(c.wx,c.wy);")
+rep("if(d){pushUndo();dragObj=d;","if(d){pushUndo();dragObj=d;if(d.t==='o'){d.ox=c.wx-d.o.x*TS;d.oy=c.wy-d.o.y*TS}else{d.ox=c.wx-d.a.x*TS;d.oy=c.wy-d.a.y*TS}")
+rep("else{const a=d.a;a.x=c.x+.5;a.y=c.y+.5;a.hx=c.x;a.hy=c.y;a.tx=null;sfx('put')}","else{const a=d.a,q=actCell(c),n=d.t==='h'?null:a.n;if(walkable(q.x,q.y,n)||walkable(q.x,q.y)){a.x=q.x+.5;a.y=q.y+.5;a.hx=q.x;a.hy=q.y;sfx('put')}else sfx('no');a.tx=null}")
+rep("const a=dragObj.a,o={x:hover.x+.5,y:hover.y+.5,dir:0,anim:0,tx:null}","const a=dragObj.a,q=actCell(hover),o={x:q.fx,y:q.fy,dir:a.dir||0,anim:0,tx:null}")
+rep("&&hover&&!panning){const o={x:hover.x+.5,y:hover.y+.5,dir:0,anim:0,tx:null};","&&hover&&!panning){const q=actCell(hover),o={x:q.x+.5,y:q.y+.5,dir:0,anim:0,tx:null};")
+rep(" if(sel.k==='poke'){if(A()"," if(sel.k==='poke'||sel.k==='hab'){const q=actCell(c);c={...c,x:q.x,y:q.y}}\n if(sel.k==='poke'){if(A()")
+rep("if(d&&d.t==='o'&&A())openInfo(d.o);else panning=","if(d&&d.t==='o'&&A())openInfo(d.o);else if(d&&d.t==='p'){const n=d.a.n;toast(`${pname(n)} · ${[DEX[n][1],DEX[n][2]].filter(Boolean).map(t=>TYN[t]).join(' / ')} · force ${A()?Math.round(pw(n,lvOf(n))):DEX[n][3]||400}`)}else panning=")
+rep("addEventListener('resize',()=>{resize();miniDirty=1});","addEventListener('resize',()=>{resize();miniDirty=1});if(window.ResizeObserver)new ResizeObserver(()=>{const r=$('stage').getBoundingClientRect();if(Math.abs(r.width-VW)>.5||Math.abs(r.height-VH)>.5){resize();miniDirty=1}}).observe($('stage'));")
+# contour de ce que le pointeur vise
+rep(" if(A())advDraw(x0,y0,x1,y1,ghost);\n",""" if(A())advDraw(x0,y0,x1,y1,ghost);
+ if(hover&&!panning&&!pinch&&!dragObj){const v=visAt(hover.wx,hover.wy),d=v?null:['info','move','erase'].includes(tool)?hitTest(hover.wx,hover.wy):null;let r=null;if(v)r=actRect(v,v.n);else if(d&&d.t==='o'){const m=OB[d.o.id],X=d.o.x*TS+(m.fw*TS-m.w)/2,Y=(d.o.y+1)*TS-m.h;r=[X,Y,X+m.w,Y+m.h]}else if(d)r=actRect(d.a,d.t==='h'?d.a.k:d.a.n);
+  if(r){const[a,b,e,f]=r,l=Math.min(12,(e-a)/3,(f-b)/3);for(const[c,w]of[['#22180f',5],[tool==='erase'&&!v?'#ff6b5a':'#ffe14a',2.5]]){g.strokeStyle=c;g.lineWidth=w/cam.z;g.beginPath();for(const[x,y,p,q]of[[a,b,1,1],[e,b,-1,1],[a,f,1,-1],[e,f,-1,-1]]){g.moveTo(x+p*l,y);g.lineTo(x,y);g.lineTo(x,y+q*l)}g.stroke()}}}
+""")
+# sol : ne pas remettre l'eau ou la colline sous un objet
+rep("if(c.x>=bound()||GR[j]===SI.ponton&&OCC[j])return;","if(c.x>=bound()||OCC[j]&&(WAT.has(baseAt(j))||baseAt(j)===SI.colline||baseAt(j)===SI.lave))return;")
+# visiteurs : espèce au hasard, force qui monte avec les étoiles, le décor aide un peu
+rep("// entrée par un bord de la carte","if(A()){const q=advPick(super_);if(q){pick=q;type=DEX[q][1]}}\n // entrée par un bord de la carte")
+rep("function habMap(){","""/* force visée : 230 au départ, 480 à la 10e étoile ; un temple attire un peu plus fort */
+const visF=()=>230+25*C.ad.st+Math.min(60,rareN()*8);
+function advPick(sup){const st=C.ad.st,mu=visF()+(sup?70:0),mx=Math.max(1,...Object.values(HABW)),want=new Set(C.ad.req.filter(r=>r.k==='ty').map(r=>r.a)),legOk=sup?st>=3&&Math.random()<.2:st>=5&&Math.random()<.012*(1+rareN()),neu=Math.random()<((AST.kind.labo||[]).length?.97:.75);
+ let L=Object.keys(DEX).map(Number).filter(n=>SHEETS.P[n]&&LEG.has(n)===legOk);if(neu){const F=L.filter(n=>!C.ad.d[n]);if(F.length)L=F}
+ const W=L.map(n=>{const D=DEX[n],b=D[3]||400,d=b-mu;let w=legOk?1:d>0?Math.exp(-((d/45)**2)):Math.exp(-((d/80)**2))+.02;const T=[D[1],D[2]].filter(Boolean);w*=1+2*Math.max(...T.map(t=>Math.max(0,HABW[t]||0)))/mx;if(T.some(t=>want.has(t)))w*=3;return w});
+ let s=W.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<L.length;i++){s-=W[i];if(s<=0)return L[i]}return L[L.length-1]}
+function habMap(){""")
+rep("toast(`❗ Un ${pname(pick)} sauvage visite ta ville !","toast(`❗ Un ${pname(pick)} sauvage${A()?` (force ${DEX[pick][3]||400})`:''} visite ta ville !")
+rep(".slot.on{",".trt{clear:both;background:#e6f6d8;border:2px solid #7fae5a;border-radius:10px;padding:7px 10px;margin:8px 0;font-size:13.5px;line-height:1.5}.slot.on{")
 _i=s.index("if(SUBS[cat])h+=");_j=s.index("if(cat!=='sol'&&cat!=='hab')h+=`<input");_k=s.index("\n",_j);assert _i<_j<_k and _j-_i<400
 s=s[:_i]+s[_j:_k]+"\n "+s[_i:_j].rstrip()+s[_k:]
 open('index.html','w',encoding='utf8').write(s);print('jeu',len(s))

@@ -83,7 +83,7 @@ function advBase(seed,map=0){const M=MAPS[map],W=ADW,H=ADH,L=new Uint8Array(W*H)
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=SI.eau;if(L[y*W+x]){s=G;let sea=9;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++)if(!at(L,x+a,y+b,1))sea=Math.min(sea,a*a+b*b);if(M.beach&&sea<=5.5)s=SI.plage;else if(sea>=5)for(const p of M.P)if(((x-p[1])/p[3])**2+((y-p[2])/p[4])**2<1)s=SI[p[0]]}gr[y*W+x]=s}
  for(const v of[...new Set(M.P.map(p=>SI[p[0]])),SI.plage])if(v!==G)for(let k=0;k<3;k++)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,N=[i-1,i+1,i-W,i+W];if(gr[i]===v&&(gr[i-1]!==v&&gr[i+1]!==v||gr[i-W]!==v&&gr[i+W]!==v)&&!N.some(q=>gr[q]===SI.eau))gr[i]=gr[N.find(q=>gr[q]!==v)]}
  return gr}
-function advCity(name,map=0){const M=MAPS[map],seed=Math.random()*6,gr=advBase(seed,map),d={};for(const n of M.p)d[n]=1;const c={name:name||M.city,W:ADW,H:ADH,g:'',o:[],p:[],h:[],night:0,snow:M.snow||0,ad:{seed,map,m:M.m,sp:0,st:0,bd:0,v10:1,v100:1,d,tr:{},wt:{},req:[],step:0,pop:0,t:0,last:Date.now(),won:0,bt:40,pt:120}};
+function advCity(name,map=0){const M=MAPS[map],seed=Math.random()*6,gr=advBase(seed,map),d={};for(const n of M.p)d[n]=1;const c={name:name||M.city,W:ADW,H:ADH,g:'',o:[],p:[],h:[],night:0,snow:M.snow||0,ad:{seed,map,m:M.m,sp:0,st:0,bd:0,v10:1,v100:1,v11:1,d,tr:{},wt:{},req:[],step:0,pop:0,t:0,last:Date.now(),won:0,bt:40,pt:120}};
  for(let x=12;x<30;x++)gr[31*ADW+x]=SI[M.road];c.g=enc(gr);
  const occ={},free=(x,y,w,h)=>{for(let b=y-h+1;b<=y;b++)for(let a=x;a<x+w;a++)if(occ[a+','+b])return false;return true},put=(id,x,y)=>{const m=OB[id];if(!free(x,y,m.fw,m.fh))return;for(let b=y-m.fh+1;b<=y;b++)for(let a=x;a<x+m.fw;a++)occ[a+','+b]=1;c.o.push([id,x,y])};
  put('centre',13,30);put('lampeP',21,30);put('banc',22,33);
@@ -92,20 +92,123 @@ function advCity(name,map=0){const M=MAPS[map],seed=Math.random()*6,gr=advBase(s
  for(const q of wt)if(WATER_ONLY.has(q[0]))lp:for(let x=3;x<30;x++)for(let y=26;y<36;y++)if(gr[y*ADW+x-1]===SI.eau&&gr[y*ADW+x]===SI.eau&&gr[y*ADW+x+1]!==SI.eau){q[1]=x-1;q[2]=y;break lp}
  c.p=wt;return c}
 /* ---------- calculs de la ville ---------- */
+/* ---------- caractère des maisons et des boutiques : ce qu'il y a autour change tout ---------- */
+/* clé : [image, texte, rayon en cases, nombre voulu, source] */
+const VOI={
+ eau:['💧','l’eau',6,1,'eau'],sable:['🏖️','la plage ou le sable',6,1,'sable'],rocher:['⛰️','une colline',8,1,'rocher'],pre:['🌼','un pré fleuri (6 cases)',7,6,'pre'],
+ arbres:['🌳','4 arbres',7,4,'g'],fleurs:['🌸','3 massifs de fleurs',7,3,'g'],lampes:['💡','2 lampadaires',7,2,'g'],bancs:['🪑','un banc',7,1,'g'],statues:['🗿','une statue',9,1,'g'],fontaines:['⛲','une fontaine',9,1,'g'],
+ com:['🛍️','une autre boutique',9,1,['com']],soin:['🏥','un Centre Pokémon',10,1,['soin']],edu:['🎓','une école ou une serre',12,1,['edu']],loi:['🎡','un lieu de loisirs',12,1,['loi']],hot:['🏨','un hôtel',12,1,['hot']],
+ ferme:['🌾','une ferme',12,1,['ferme']],gare:['🚉','une gare',15,1,['gare']],port:['⚓','un port ou un phare',14,1,['port','phare']],combat:['🥊','une arène ou un dojo',12,1,['arene','dojo']],rare:['✨','un temple ou un sanctuaire',15,1,['rare']],foule:['🏘️','5 autres maisons',9,5,['mais']]};
+/* maison ou boutique : aime (gain), n'aime pas (perte). c = confort, h = place pour des habitants, t = impôts ou ventes */
+const TRT={};`
+maisonvert arbres c foule c
+chaume2 ferme t loi c
+petitora com h hot c
+pavillonocre fleurs c combat c
+maisonv2 lampes c ferme c
+maisonr1 combat t edu c
+maisonb1 eau c gare c
+maisonb2 eau h hot c
+longere1 ferme h foule t
+maisonrose fleurs t ferme c
+maisont eau t combat c
+maisonvi statues t foule c
+maisonard rocher c port c
+maisonmenthe pre c gare t
+chaume3 rare c loi c
+petite_D4 lampes t foule c
+maisonind edu c ferme c
+maisonj1 bancs c loi c
+maisonj2 arbres t port c
+maisonarbre_A134 arbres h lampes c
+s_verte arbres c gare c
+s_ardoise rocher t hot c
+s_plate foule c eau c
+s_penche sable c foule c
+s_dore ferme c combat c
+s_violet edu t hot c
+s_rondins rocher h loi c
+s_coupole fontaines c ferme t
+s_canal eau c loi c
+maisono1 foule t ferme c
+chaume1 ferme c gare c
+maisonb3 lampes c loi c
+chalet2 sable t hot c
+petitimm com h combat t
+maison_D2 fleurs c gare c
+immeuble_D22R fleurs h port c
+immeuble5 foule h ferme c
+tourjaune com t ferme t
+immeublej loi c ferme c
+s_ville fleurs c loi c
+s_brun edu h port c
+s_bleu eau t foule c
+s_bloc rocher h hot c
+maisonv1 edu c gare c
+maisonj bancs t port c
+maisonr2 combat c hot c
+immeuble1 soin c ferme c
+immeuble4 bancs h com c
+maisonville2 lampes h combat c
+villa1 sable h foule c
+villa2 eau c foule t
+touro com h edu c
+maisoncor sable c combat c
+grandchalet arbres c hot c
+manoir_D18 statues c foule h
+s_doregrand pre t loi c
+immeuble6 gare h ferme c
+immeuble2 hot t ferme c
+immeuble3 arbres t combat c
+maisonville fontaines t port c
+s_cylindre loi t foule c
+s_condo rare h gare c
+boutique soin t com t
+echoppe2 ferme t gare t
+kiosque sable t ferme t
+s_boutiqueS soin t hot t
+magasinb edu t com t
+echoppe fleurs t com t
+boutiqueo combat t com t
+s_velo lampes t rocher t
+s_entrepotV port t fleurs t
+s_restaurant sable t combat t
+maisonviol3 loi t ferme t
+halleP ferme t com t
+s_hangar rocher t hot t
+s_grandmag hot t com t
+halle1 foule t ferme t
+halle2 port t com t
+magasin gare t com t`.trim().split('\n').forEach(l=>{const[id,a,x,b,y]=l.split(' ');TRT[id]=[a,x,b,y]});
+const SABS=new Set([SI.plage,SI.sable]);
+let VL=null;
+function voiScan(kind){VL={};for(const o of OBJS){const b=OB[o.id].c==='bat';if(b){const k=AI_(o.id).k;if(o.ok)(VL['k'+k]=VL['k'+k]||[]).push([...cen(o),o])}else for(const g of['arbres','fleurs','lampes','bancs','statues','fontaines'])if(GRP[g][1].test(o.id))(VL['g'+g]=VL['g'+g]||[]).push([...cen(o),o])}}
+/* vrai si « clé » se trouve près du point x,y (self : le bâtiment lui-même, qui ne compte pas) */
+function voi(key,x,y,self){const[,,r,n,src]=VOI[key];let c=0;
+ if(typeof src==='string'&&src!=='g'){const T=src==='eau'?WAT:src==='sable'?SABS:src==='rocher'?new Set([SI.colline]):new Set([SI.fleuri]);for(let b=Math.max(0,Math.floor(y)-r);b<=y+r&&b<MH;b++)for(let a=Math.max(0,Math.floor(x)-r);a<=x+r&&a<MW;a++)if(T.has(GR[b*MW+a])&&++c>=n)return true;return false}
+ if(!VL)voiScan();for(const k of src==='g'?['g'+key]:src.map(k=>'k'+k))for(const[u,v,o]of VL[k]||[])if(o!==self&&Math.hypot(u-x,v-y)<=r&&++c>=n)return true;return false}
+const TRV={mais:{c:[12,-10],h:[.25,-.15],t:[.6,-.3]},com:{t:[.35,-.25]}};
+function traitOf(id,x,y,self){const t=TRT[id];if(!t)return null;return{p:voi(t[0],x,y,self),m:voi(t[2],x,y,self)}}
+const pc=v=>(v<0?'−':'+')+Math.round(Math.abs(v)*100)+' %';
+function trTxt(id,s){const t=TRT[id],k=AI_(id).k,v=TRV[k][t[s?3:1]][s?1:0],e=t[s?3:1];return e==='c'?`${v<0?'−'+-v:'+'+v} de confort`:e==='h'?`${pc(v)} d’habitants`:k==='com'?`${pc(v)} de ventes`:`${pc(v)} d’impôts`}
+const trName=(id,s)=>{const t=TRT[id][s?2:0],n=VOI[t][1];return AI_(id).k==='mais'&&t==='com'?'une boutique':n};
 let AST={},aDirty=1,CIT=[],BOATS=[];
 const tyCache={};function tyN(L){return AST.ty?L.reduce((t,k)=>t+(AST.ty[k]||0),0):0}
 const cen=o=>{const m=OB[o.id];return[o.x+m.fw/2,o.y-m.fh/2+.5]};
+/* cases qui touchent un bâtiment par un côté */
+function ring(id,x,y){const m=OB[id],L=[],x1=x+m.fw-1,y0=y-m.fh+1,add=(a,b)=>{if(a>=0&&b>=0&&a<MW&&b<MH)L.push(b*MW+a)};for(let a=x;a<=x1;a++){add(a,y+1);add(a,y0-1)}for(let b=y0;b<=y;b++){add(x-1,b);add(x1+1,b)}return L}
 function advCalc(){const a=C.ad,R={n:0,pop:0,cap:0,com:0,tax:0,tou:0,mer:0,fer:0,conf:0,kind:{},ty:{},hot:0};aDirty=0;
  const sp=new Set(PK.map(p=>p.n));R.esp=sp.size;for(const n of sp){const d=DEX[n];R.ty[d[1]]=(R.ty[d[1]]||0)+1;if(d[2])R.ty[d[2]]=(R.ty[d[2]]||0)+1}AST.ty=R.ty;
  // routes reliées à un Centre Pokémon
- const rc=new Uint8Array(MW*MH),q=[],RD=i=>ROAD.has(GR[i])||BRM.has(i);for(const o of OBJS)if(AI_(o.id).k==='soin'){const f=foot(o);for(let y=f.y0-2;y<=f.y1+2;y++)for(let x=f.x0-2;x<=f.x1+2;x++)if(x>=0&&y>=0&&x<MW&&y<MH&&RD(y*MW+x)&&!rc[y*MW+x]){rc[y*MW+x]=1;q.push(y*MW+x)}}
+ const rc=new Uint8Array(MW*MH),q=[],BU=new Uint8Array(MW*MH);for(const o of OBJS)if(OB[o.id].c==='bat'){const f=foot(o);for(let y=Math.max(0,f.y0);y<=f.y1;y++)for(let x=f.x0;x<=f.x1;x++)BU[y*MW+x]=1}
+ const RD=i=>(ROAD.has(GR[i])||BRM.has(i))&&!BU[i];for(const o of OBJS)if(AI_(o.id).k==='soin')for(const j of ring(o.id,o.x,o.y))if(RD(j)&&!rc[j]){rc[j]=1;q.push(j)}
  while(q.length){const i=q.pop(),x=i%MW,y=(i/MW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=MW||Y>=MH)continue;const j=Y*MW+X;if(!rc[j]&&RD(j)){rc[j]=1;q.push(j)}}}
- RCM=rc;const B=[],D=[];for(const o of OBJS){const i=AI_(o.id);if(OB[o.id].c==='bat'){const f=foot(o);o.ok=i.k==='soin';for(let y=f.y0-2;y<=f.y1+2&&!o.ok;y++)for(let x=f.x0-2;x<=f.x1+2;x++)if(x>=0&&y>=0&&x<MW&&y<MH&&rc[y*MW+x]){o.ok=true;break}
+ RCM=rc;const B=[],D=[];for(const o of OBJS){const i=AI_(o.id);if(OB[o.id].c==='bat'){o.ok=i.k==='soin'||ring(o.id,o.x,o.y).some(j=>rc[j])
    B.push(o);if(o.ok)(R.kind[i.k]=R.kind[i.k]||[]).push(o)}else{D.push(o);if(i.k==='bateau')R.mer+=i.v}}
- hzSrc();const HH=HZ();let hs=0,hn=0;
+ VL=null;hzSrc();const HH=HZ();let hs=0,hn=0;
  const lv=o=>1+.5*(o.l||0),near=(k,x,y)=>{let b=0;for(const s of R.kind[k]||[]){const[u,v]=cen(s),i=AI_(s.id);if(Math.hypot(u-x,v-y)<=i.r)b=Math.max(b,i.v*(k==='com'?1:1+.15*(s.l||0)))}return b};
  const bt=1+Math.min(.3,.02*tyN(['plante','insecte'])),gb=Math.min(8,.6*tyN(['neutre','fee']));let cs=0,nh=0;
- for(const o of B){const i=AI_(o.id);if(i.k!=='mais')continue;nh++;const cap=Math.round(i.v*lv(o));R.cap+=cap;o.cf=0;o.rs=0;if(!o.ok)continue;const[x,y]=cen(o),W=[['Base',35]];
+ for(const o of B){const i=AI_(o.id);if(i.k!=='mais')continue;nh++;const T=TRT[o.id],tr=o.ok?traitOf(o.id,...cen(o),o):null;o.tr=tr;const te=(e)=>tr?(tr.p&&T[1]===e?TRV.mais[e][0]:0)+(tr.m&&T[3]===e?TRV.mais[e][1]:0):0,cap=Math.max(1,Math.round(i.v*lv(o)*(1+te('h'))));o.cp=cap;o.tx=te('t');R.cap+=cap;o.cf=0;o.rs=0;if(!o.ok)continue;const[x,y]=cen(o),W=[['Base',35]];if(tr&&tr.p&&T[1]==='c')W.push([VOI[T[0]][0]+' Aime : '+trName(o.id),TRV.mais.c[0]]);if(tr&&tr.m&&T[3]==='c')W.push([VOI[T[2]][0]+' N’aime pas : '+trName(o.id,1),TRV.mais.c[1]]);
   const s=near('soin',x,y);if(s)W.push(['Centre Pokémon proche',Math.round(s)]);if(near('com',x,y))W.push(['Boutique proche',12]);const e=near('edu',x,y);if(e)W.push(['École ou jardin',Math.round(e)]);const l=near('loi',x,y);if(l)W.push(['Loisirs',Math.round(l)]);
   let b=0;const ct={};for(const d of D){const[u,v]=cen(d);if(Math.abs(u-x)>8||Math.abs(v-y)>8)continue;const n=ct[d.id]=(ct[d.id]||0)+1;b+=(AI_(d.id).b||1)*(n===1?1:n===2?.5:.2)}b=Math.min(25,Math.round(b*1.15*bt*MB('dec')));if(b)W.push(['Nature et décor autour',b]);
   let sea=0;for(let yy=Math.floor(y)-6;yy<=y+6&&!sea;yy++)for(let xx=Math.floor(x)-7;xx<=x+7;xx++)if(xx>=0&&yy>=0&&xx<MW&&yy<MH&&WAT.has(GR[yy*MW+xx])){sea=8;break}if(sea)W.push(['Vue sur l’eau',8]);if(gb>=1)W.push(['Pokémon Normal et Fée',Math.round(gb)]);
@@ -113,9 +216,9 @@ function advCalc(){const a=C.ad,R={n:0,pop:0,cap:0,com:0,tax:0,tou:0,mer:0,fer:0
   o.why=W;o.cf=clamp(W.reduce((t,w)=>t+w[1],0),0,100);o.rs=Math.round(cap*Math.min(1,o.cf/85));R.pop+=o.rs;cs+=o.cf;R.n++}
  R.cov=hn?Math.round(hs/hn*100):0;R.houses=nh;R.conf=R.n?Math.round(cs/R.n):0;
  const fill=R.pop?Math.min(1,(a.pop||0)/R.pop):0;
- for(const o of R.kind.com||[]){const[x,y]=cen(o),i=AI_(o.id);let c=0;for(const h of B)if(h.rs){const[u,v]=cen(h);if(Math.hypot(u-x,v-y)<=i.r)c+=h.rs}o.cl=Math.round(Math.min(i.v*lv(o),c)*fill);R.com+=o.cl*2}
+ for(const o of R.kind.com||[]){const[x,y]=cen(o),i=AI_(o.id);let c=0;for(const h of B)if(h.rs){const[u,v]=cen(h);if(Math.hypot(u-x,v-y)<=i.r)c+=h.rs}o.cl=Math.round(Math.min(i.v*lv(o),c)*fill);const tr=o.tr=traitOf(o.id,x,y,o);o.tx=tr?(tr.p?TRV.com.t[0]:0)+(tr.m?TRV.com.t[1]:0):0;R.com+=o.cl*2*(1+o.tx)}
  R.com*=1+Math.min(.3,.02*tyN(['foudre']));for(const o of R.kind.hot||[])R.hot+=AI_(o.id).v*(1+.5*(o.l||0));
- R.tax=(a.pop||0)*5;R.tou=R.esp*4*(1+.15*Math.min(12,R.hot))*(1+.25*Math.min(2,(R.kind.gare||[]).length));for(const o of R.kind.phare||[])R.mer+=AI_(o.id).v*lv(o);R.mer+=(R.kind.port||[]).length*40;R.mer*=1+Math.min(.4,.03*tyN(['eau']));
+ R.tax=(a.pop||0)*5;for(const o of B)if(o.rs&&o.tx)R.tax+=o.rs*fill*5*o.tx;R.tou=R.esp*4*(1+.15*Math.min(12,R.hot))*(1+.25*Math.min(2,(R.kind.gare||[]).length));for(const o of R.kind.phare||[])R.mer+=AI_(o.id).v*lv(o);R.mer+=(R.kind.port||[]).length*40;R.mer*=1+Math.min(.4,.03*tyN(['eau']));
  for(const o of R.kind.ferme||[]){const[x,y]=cen(o);let n=0;for(let yy=Math.floor(y)-8;yy<=y+8;yy++)for(let xx=Math.floor(x)-8;xx<=x+8;xx++)if(xx>=0&&yy>=0&&xx<MW&&yy<MH&&GR[yy*MW+xx]===SI.champ)n++;o.ch=Math.min(Math.round(40*lv(o)),n);const mf=MP().B.fer||1;o.fm=mf<1?mf+(1-mf)*hzCov(x,y)[0]:1;R.fer+=o.ch*2*o.fm}
  R.com*=MB('com');R.tou*=MB('tou');R.mer*=MB('mer');R.inc=R.com+R.tax+R.tou+R.mer+R.fer;AST=R;return R}
 /* ---------- étoiles ---------- */
@@ -136,8 +239,10 @@ function thumbs(){document.querySelectorAll('[data-hz]').forEach(c=>{const m=OB[
 /* anciennes aventures (5 étoiles) : une étoile par badge ; le terrain déjà ouvert reste ouvert, et les bâtiments sont reliés */
 function adv10(){const a=C.ad;if(a.v10)return;a.v10=1;if(a.t>0||a.st>0){a.z0=[30,44,57,69,79,96][Math.min(5,a.st)];a.st=a.won?10:a.bd}rebuildOcc();advCalc();for(const o of OBJS)if(OB[o.id].c==='bat'&&o.ok)advLink(o)}
 /* V00.10 : l'arène est plus grande ; si elle touche ses voisins ou la route, elle va à la place libre la plus proche */
-function adv100(){const a=C.ad;if(a.v100)return;a.v100=1;const m0=a.m;a.m=1e9;for(const o of OBJS.filter(o=>o.id==='arene')){OBJS.splice(OBJS.indexOf(o),1);rebuildOcc();advCalc();if(advWhy('arene',o.x,o.y)){let b=null;for(let y=3;y<MH;y++)for(let x=0;x<bound();x++){const d=Math.hypot(x-o.x,y-o.y);if((!b||d<b[0])&&!advWhy('arene',x,y))b=[d,x,y]}if(b){o.x=b[1];o.y=b[2]}}OBJS.push(o);rebuildOcc();advLink(o)}a.m=m0}
-/* ---------- chemin automatique jusqu'à la route ---------- */
+function adv100(){const a=C.ad;if(a.v100)return;a.v100=1;const m0=a.m;a.m=1e9;for(const o of OBJS.filter(o=>o.id==='arene')){OBJS.splice(OBJS.indexOf(o),1);rebuildOcc();advCalc();const onR=(x,y)=>{const m=OB.arene;for(let b=y-m.fh+1;b<=y;b++)for(let a=x;a<x+m.fw;a++)if(ROAD.has(GR[b*MW+a]))return true;return false};if(advWhy('arene',o.x,o.y)||onR(o.x,o.y)){let b=null;for(let y=3;y<MH;y++)for(let x=0;x<bound();x++){const d=Math.hypot(x-o.x,y-o.y);if((!b||d<b[0])&&!advWhy('arene',x,y)&&!onR(x,y)&&linkPath('arene',x,y))b=[d,x,y]}if(b){o.x=b[1];o.y=b[2]}}OBJS.push(o);rebuildOcc();advLink(o)}a.m=m0}
+/* V00.11 : le chemin doit toucher le bâtiment. Dans une ville d'avant, on comble la case qui manque */
+function adv11(){const a=C.ad;if(a.v11)return;a.v11=1;rebuildOcc();for(const o of OBJS){if(OB[o.id].c!=='bat')continue;const R=ring(o.id,o.x,o.y);if(R.some(j=>ROAD.has(GR[j])||BRM.has(j)))continue;const f=foot(o);for(const j of R){const x=j%MW,y=(j/MW)|0,u=x<f.x0?-1:x>f.x1?1:0,v=y<f.y0?-1:y>f.y1?1:0,X=x+u,Y=y+v,k=Y*MW+X;if(X<0||Y<0||X>=MW||Y>=MH||!ROAD.has(GR[k])||OCC[j]||WAT.has(GR[j])||GR[j]===SI.colline||GR[j]===SI.lave)continue;GR[j]=GR[k]===SI.ponton?SI[MP().road]:GR[k];groundAround(x,y,x,y);break}}}
+/* ---------- chemin vers la route (sert seulement à réparer les anciennes villes) ---------- */
 let RCM=null;
 function linkPath(id,x,y){if(!RCM||RCM.length!==MW*MH)advCalc();const m=OB[id],x1=x+m.fw-1,y0=y-m.fh+1,ins=(a,b)=>a>=x&&a<=x1&&b>=y0&&b<=y,road=i=>RCM[i]===1,fre=(a,b)=>{if(a<0||b<0||a>=bound()||b>=MH||ins(a,b))return false;const i=b*MW+a;return road(i)||!OCC[i]&&!BRM.has(i)&&!WAT.has(GR[i])&&GR[i]!==SI.colline&&GR[i]!==SI.lave};
  const run=(S,max)=>{const P=new Map(),Q=[];for(const[a,b]of S)if(fre(a,b)){P.set(b*MW+a,-1);Q.push([a,b,0])}for(let k=0;k<Q.length;k++){const[a,b,d]=Q[k],i=b*MW+a;if(road(i)){const L=[];let j=P.get(i);while(j>=0){L.push(j);j=P.get(j)}return{L,to:i}}if(d>=max)continue;for(const[u,v]of[[0,1],[0,-1],[1,0],[-1,0]]){const A=a+u,B=b+v,j=B*MW+A;if(!P.has(j)&&fre(A,B)){P.set(j,i);Q.push([A,B,d+1])}}}return null};
@@ -146,9 +251,9 @@ function linkPath(id,x,y){if(!RCM||RCM.length!==MW*MH)advCalc();const m=OB[id],x
 function advLink(o){const m=OB[o.id];if(m.c!=='bat'||AI_(o.id).k==='soin')return;advCalc();const r=linkPath(o.id,o.x,o.y);if(!r||!r.L.length)return;const s=ROAD.has(GR[r.to])&&GR[r.to]!==SI.ponton?GR[r.to]:SI[MP().road];let a=MW,b=MH,c=0,d=0;for(const i of r.L){GR[i]=s;const x=i%MW,y=(i/MW)|0;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}groundAround(a,b,c,d);aDirty=1}
 /* ---------- demandes des habitants ---------- */
 const GRP={fleurs:['fleurs',/^(fleurs|parterre|massif|jardin)/],arbres:['arbres',/^(arbre|pin|sapin|palmier|cerisier|saule|grandarbre|givre)/],lampes:['lampadaires',/^(lampe(?!bois)|reverb|torche)/],bancs:['bancs',/^banc/],fontaines:['fontaines',/^fontaine/],barrieres:['barrières',/^(barriere|cloture|haie_)/],statues:['statues',/^(statue|dracau|stelix|sculpture|totem|ligue)/],etals:['étals',/^(stand|etal|marchand|glacier)/]};
-const TUTO=[{k:'mais',n:3,t:'Pose 3 maisons le long de la route',g:500},{k:'bat',a:'boutique',n:1,t:'Construis une Boutique Pokémon près des maisons',g:400},{k:'wel',n:2,rel:1,t:'Accueille 2 Pokémon sauvages (bulle ❗)',g:300,p:2},{k:'deco',n:6,rel:1,t:'Embellis la ville : 6 fleurs, arbres ou décors',g:400},{k:'pop',n:16,t:'Fais venir 16 habitants',g:500,p:1},{k:'fer',n:12,t:'Pose une ferme et 12 cases de « Champ labouré » autour',g:600},{k:'bat',a:'arene',n:1,t:'Construis l’Arène : c’est là que tu combats les champions',g:900,p:1}];
+const TUTO=[{k:'mais',n:3,t:'Pose 3 maisons touchées par la route du Centre',g:500},{k:'bat',a:'boutique',n:1,t:'Construis une Boutique Pokémon près des maisons',g:400},{k:'wel',n:2,rel:1,t:'Accueille 2 Pokémon sauvages (bulle ❗)',g:300,p:2},{k:'deco',n:6,rel:1,t:'Embellis la ville : 6 fleurs, arbres ou décors',g:400},{k:'pop',n:16,t:'Fais venir 16 habitants',g:500,p:1},{k:'fer',n:12,t:'Pose une ferme et 12 cases de « Champ labouré » autour',g:600},{k:'bat',a:'arene',n:1,t:'Construis l’Arène : c’est là que tu combats les champions',g:900,p:1}];
 const cnt=f=>OBJS.reduce((t,o)=>t+(f(o)?1:0),0);
-function reqNow(r){switch(r.k){case'mais':return AST.houses||0;case'bat':return cnt(o=>o.id===r.a&&o.ok);case'wel':return C.ad.nw||0;case'ty':return C.ad.wt[r.a]||0;case'deco':return cnt(o=>OB[o.id].c!=='bat');case'grp':return cnt(o=>GRP[r.a][1].test(o.id));case'pop':return Math.floor(C.ad.pop);case'fer':return(AST.kind&&AST.kind.ferme||[]).reduce((m,o)=>Math.max(m,o.ch||0),0);case'sol':return GR.reduce((t,s)=>t+(s===SI[r.a]?1:0),0);case'conf':return AST.conf||0;case'ph':return S.st.photos;case'boat':return cnt(o=>BOAT.has(o.id));case'cov':return AST.cov||0;case'amg':return cnt(o=>OB[o.id].c==='amg');case'up':return cnt(o=>o.l>0)}return 0}
+function reqNow(r){switch(r.k){case'mais':return AST.n||0;case'bat':return cnt(o=>o.id===r.a&&o.ok);case'wel':return C.ad.nw||0;case'ty':return C.ad.wt[r.a]||0;case'deco':return cnt(o=>OB[o.id].c!=='bat');case'grp':return cnt(o=>GRP[r.a][1].test(o.id));case'pop':return Math.floor(C.ad.pop);case'fer':return(AST.kind&&AST.kind.ferme||[]).reduce((m,o)=>Math.max(m,o.ch||0),0);case'sol':return GR.reduce((t,s)=>t+(s===SI[r.a]?1:0),0);case'conf':return AST.conf||0;case'ph':return S.st.photos;case'boat':return cnt(o=>BOAT.has(o.id));case'cov':return AST.cov||0;case'amg':return cnt(o=>OB[o.id].c==='amg');case'up':return cnt(o=>o.l>0)}return 0}
 function reqNew(){const a=C.ad,st=a.st,L=[],used=new Set(a.req.map(r=>r.k+(r.a||'')+(r.c||'')));const add=(w,r)=>{if(!used.has(r.k+(r.a||'')))L.push([w,r])};
  const tys=['plante','eau','feu','insecte','foudre','vol','neutre','sol','roche','psy','poison','glace','combat','spectre'];for(const t of tys)if((HABW[t]||0)>.5||Math.random()<.25)add(1.2,{k:'ty',a:t,n:1,rel:1,t:`J’aimerais voir un Pokémon ${TYN[t]} en ville !`,p:1});
  for(const g in GRP){const n={fleurs:5,arbres:4,lampes:3,bancs:2,fontaines:1,barrieres:6,statues:1,etals:2}[g];add(1,{k:'grp',a:g,n,rel:1,t:`Il manque ${n>1?n+' ':'une '}${n>1?GRP[g][0]:GRP[g][0].replace(/s$/,'')} dans la ville.`})}
@@ -182,17 +287,16 @@ function boatsTick(dt){for(const b of BOATS){if(!b.out){b.x+=dt*4;if(b.x>=b.tx){
 /* ---------- règles de placement ---------- */
 function advWhy(id,x,y,moving){const m=OB[id],i=AI_(id);if(i.st>C.ad.st&&!moving)return`🔒 Il faut ${i.st} étoile${i.st>1?'s':''} pour ${m.fr}.`;if(id.startsWith('ligue')&&!C.ad.won&&!moving)return'🏆 Statue réservée aux vainqueurs de la Ligue.';
  if(x+m.fw>bound())return'🌲 Ce terrain n’est pas encore à toi : gagne une étoile.';const bo=BOAT.has(id);let wn=false,wc=0;
- for(let yy=y-m.fh+1;yy<=y;yy++)for(let xx=x;xx<x+m.fw;xx++){if(xx<0||yy<0||xx>=MW||yy>=MH)return'Hors de la carte.';const j=yy*MW+xx,s=GR[j];if(PONT.has(id)){if(WAT.has(s))wc++;if(OCC[j])return'Il y a déjà quelque chose ici.';if(s===SI.colline||s===SI.lave)return'⛰️ Le terrain est trop escarpé.';continue}if(BRM.has(j)&&m.b)return'🌉 Il y a un pont ici.';if(bo){if(!WAT.has(s))return'⚓ Un bateau se pose sur l’eau.';if(OCC[j])return'Il y a déjà quelque chose ici.';continue}
-  if(WAT.has(s))return'🌊 On ne construit pas dans l’eau (sauf un ponton).';if(s===SI.colline||s===SI.lave)return'⛰️ Le terrain est trop escarpé.';if(m.b&&OCC[j])return'Il y a déjà quelque chose ici.';if(m.c==='bat'&&ROAD.has(s))return'🛣️ Pose le bâtiment à côté de la route, pas dessus.'}
+ for(let yy=y-m.fh+1;yy<=y;yy++)for(let xx=x;xx<x+m.fw;xx++){if(xx<0||yy<0||xx>=MW||yy>=MH)return'Hors de la carte.';const j=yy*MW+xx,s=GR[j],pn=s!==baseAt(j);/* sol que le joueur a peint : on peut tout y poser */if(PONT.has(id)){if(WAT.has(s))wc++;if(OCC[j])return'Il y a déjà quelque chose ici.';if(!pn&&(s===SI.colline||s===SI.lave))return'⛰️ Le terrain est trop escarpé.';continue}if(BRM.has(j)&&m.b)return'🌉 Il y a un pont ici.';if(bo){if(!WAT.has(s))return'⚓ Un bateau se pose sur l’eau.';if(OCC[j])return'Il y a déjà quelque chose ici.';continue}
+  if(!pn&&WAT.has(s))return'🌊 On ne construit pas dans l’eau : peins d’abord un ponton.';if(!pn&&(s===SI.colline||s===SI.lave))return'⛰️ Trop escarpé : peins d’abord un autre sol ici.';if(m.b&&OCC[j])return'Il y a déjà quelque chose ici.'}
  if(PONT.has(id)&&wc<9)return'🌉 Un pont se pose au-dessus de l’eau, entre deux rives.';
  if(id==='port'){for(let yy=y-m.fh-2;yy<=y+3;yy++)for(let xx=x-3;xx<x+m.fw+3;xx++)if(xx>=0&&yy>=0&&xx<MW&&yy<MH&&WAT.has(GR[yy*MW+xx]))wn=true;if(!wn)return'⚓ Le port se pose au bord de l’eau (à 3 cases au plus).'}
- if(m.c==='bat'&&i.k!=='soin'&&!linkPath(id,x,y))return'🛣️ Trop loin de la route : pose-le plus près, ou prolonge la route.';
  if(!moving&&C.ad.m<price(id))return`💰 Il te manque ${fmtM(price(id)-C.ad.m)}.`;return''}
 const pay=n=>{C.ad.m-=n;C.ad.sp+=n;aDirty=1};
 let BASE=null,BASEC=null;function baseAt(i){if(BASEC!==C){BASE=advBase(C.ad.seed,C.ad.map||0);BASEC=C}return BASE[i]}
 /* repeindre une case en aventure : vrai si la case change */
 function advPaint(i,s){const id=SOLS[s].id,x=i%MW,b=baseAt(i);if(x>=bound()||GR[i]===s||BRM.has(i))return false;const wb=b===SI.eau;
- if(id==='eau')return false;if(wb&&!(id==='ponton'))return false;if(id==='ponton'&&!WAT.has(b)&&!WAT.has(GR[i])&&!(b===SI.plage&&MP().g!=='plage'))return false;if(OCC[i]&&(WAT.has(s)||id==='colline'||id==='lave'))return false;if(GR[i]===SI.colline&&C.ad.m<60)return false;
+ if(id==='eau')return false;if(wb&&!(id==='ponton'))return false;if(id==='ponton'&&!WAT.has(b)&&!WAT.has(GR[i])&&!(b===SI.plage&&MP().g!=='plage'))return false;if(GR[i]===SI.colline&&C.ad.m<60)return false;
  const p=solPrice(id)+(GR[i]===SI.colline?60:0);if(C.ad.m<p){if(!advPaint.t||Date.now()-advPaint.t>1500){advPaint.t=Date.now();toast('💰 Pas assez d’argent.')}return false}pay(p);GR[i]=s;return true}
 /* ---------- fiche d'un bâtiment ---------- */
 let SELO=null;
@@ -200,9 +304,10 @@ function openInfo(o){SELO=o;const m=OB[o.id],i=AI_(o.id),l=o.l||0;let h=`<h2>${m
  const HX=HZ(),hv=hzGives(o.id);
  if(i.k==='amg'){const T={froid:'❄️ froid',chaud:'🔥 chaleur',sombre:'🌫️ forêt sombre',isole:'🏝️ isolement',cendre:'🌋 cendres'};h+=`<p>🛡️ Dans un rayon de <b>${i.r+l} cases</b>, compense :<br>${Object.entries(AMG[o.id][4]).map(([k,v])=>`${T[k]} <b>${Math.round(v*(1+.25*l))} %</b>`).join('<br>')}</p><p>🌸 Beauté : ${i.b}.</p>${hv?`<p class="mu">Avec des aménagements de niveau 1, une maison est protégée à 70 % au plus. Niveau 2 : 85 %. Niveau 3 : 100 %.</p>`:HX?`<p class="mu">Sans effet contre « ${HX.n} », la difficulté de cette carte.</p>`:'<p class="mu">Cette carte n’a pas de difficulté : c’est un joli décor.</p>'}`}
  else if(m.c!=='bat'){h+=`<p>${i.k==='bateau'?`⚓ Rapporte ${i.v} ₽ par minute grâce aux touristes.`:`🌸 Beauté : ${i.b}. Rend les maisons proches plus agréables. Varie les décors : le même en plusieurs exemplaires compte moins.`}</p>${hv?`<p>🛡️ Compense aussi ${hv} % de « ${HX.n} » autour.</p>`:''}`}
- else if(!o.ok)h+='<p>🚫 <b>Pas relié.</b> Il faut une route qui rejoint un Centre Pokémon.</p>';
- else if(i.k==='mais'){h+=`<p>👥 <b>${o.rs} / ${Math.round(i.v*(1+.5*l))}</b> habitants · 😊 confort <b>${o.cf} %</b></p><p>${(o.why||[]).map(w=>`${w[0]} <b${w[1]<0?' style="color:#c03a28"':''}>${w[1]<0?'−'+-w[1]:'+'+w[1]}</b>`).join('<br>')}</p>${o.cf<85?`<p class="mu">Pour remplir la maison (85 %) : ${[!(o.why||[]).some(w=>/Centre/.test(w[0]))&&'un Centre Pokémon',!(o.why||[]).some(w=>/Boutique/.test(w[0]))&&'une boutique',!(o.why||[]).some(w=>/École/.test(w[0]))&&'une école',!(o.why||[]).some(w=>/Loisirs/.test(w[0]))&&'des loisirs',o.hz>5&&'des aménagements 🛡️','des décors variés'].filter(Boolean).join(', ')} à proximité.</p>`:''}`}
- else{h+=`<p>${KTXT[i.k]||''}</p>`;if(i.k==='com')h+=`<p>🛍️ <b>${o.cl||0}</b> clients, +${(o.cl||0)*2} ₽ par minute (au plus ${Math.round(i.v*(1+.5*l))} clients).</p>`;if(i.k==='ferme')h+=`<p>🌾 <b>${o.ch||0} / ${Math.round(40*(1+.5*l))}</b> champs, +${Math.round((o.ch||0)*2*(o.fm||1))} ₽ par minute.</p>${o.fm<1?`<p>${HX.ic} ${HX.n} : récolte à ${Math.round(o.fm*100)} %. Pose des aménagements 🛡️ autour de la ferme.</p>`:''}`;if(i.k==='phare')h+=`<p>+${Math.round(i.v*(1+.5*l))} ₽ par minute.</p>`}
+ else if(!o.ok)h+='<p>🚫 <b>Pas relié, donc il ne marche pas.</b> Peins un chemin (🟩 Sols) qui part du Centre Pokémon et qui vient <b>toucher</b> ce bâtiment.</p>';
+ else if(i.k==='mais'){h+=`<p>👥 <b>${o.rs} / ${o.cp||Math.round(i.v*(1+.5*l))}</b> habitants · 😊 confort <b>${o.cf} %</b></p><p>${(o.why||[]).map(w=>`${w[0]} <b${w[1]<0?' style="color:#c03a28"':''}>${w[1]<0?'−'+-w[1]:'+'+w[1]}</b>`).join('<br>')}</p>${o.cf<85?`<p class="mu">Pour remplir la maison (85 %) : ${[!(o.why||[]).some(w=>/Centre/.test(w[0]))&&'un Centre Pokémon',!(o.why||[]).some(w=>/Boutique/.test(w[0]))&&'une boutique',!(o.why||[]).some(w=>/École/.test(w[0]))&&'une école',!(o.why||[]).some(w=>/Loisirs/.test(w[0]))&&'des loisirs',o.hz>5&&'des aménagements 🛡️','des décors variés'].filter(Boolean).join(', ')} à proximité.</p>`:''}`}
+ else{h+=`<p>${KTXT[i.k]||''}</p>`;if(i.k==='com')h+=`<p>🛍️ <b>${o.cl||0}</b> clients, +${Math.round((o.cl||0)*2*(1+(o.tx||0)))} ₽ par minute (au plus ${Math.round(i.v*(1+.5*l))} clients).</p>`;if(i.k==='ferme')h+=`<p>🌾 <b>${o.ch||0} / ${Math.round(40*(1+.5*l))}</b> champs, +${Math.round((o.ch||0)*2*(o.fm||1))} ₽ par minute.</p>${o.fm<1?`<p>${HX.ic} ${HX.n} : récolte à ${Math.round(o.fm*100)} %. Pose des aménagements 🛡️ autour de la ferme.</p>`:''}`;if(i.k==='phare')h+=`<p>+${Math.round(i.v*(1+.5*l))} ₽ par minute.</p>`}
+ if(TRT[o.id]){const t=TRT[o.id],q=o.tr||{};h+=`<div class="trt"><b>Son caractère</b><br>💚 Aime ${VOI[t[0]][0]} ${trName(o.id)} à ${VOI[t[0]][2]} cases : <b>${trTxt(o.id)}</b> ${q.p?'✅':'<span class="mu">(pas encore)</span>'}<br>💔 N’aime pas ${VOI[t[2]][0]} ${trName(o.id,1)} à ${VOI[t[2]][2]} cases : <b>${trTxt(o.id,1)}</b> ${q.m?'⚠️':'<span class="mu">(rien à craindre)</span>'}</div>`}
  const R=[];if((m.c==='bat'&&o.ok||i.k==='amg')&&['amg','mais','com','ferme','phare','soin','edu','loi','hot'].includes(i.k)){if(l<2){const p=upPrice(o);R.push(`<button class="b g" data-d="up" ${C.ad.m<p||C.ad.st<UPS[l]?'disabled':''}>⬆️ Améliorer (${C.ad.st<UPS[l]?`${UPS[l]} ⭐`:fmtM(p)})</button>`)}else R.push('<b>Niveau maximum ✨</b>')}
  if(o.ok&&i.k==='arene')R.push('<button class="b g" data-d="gyms">🏅 Défier un champion</button>');if(o.ok&&i.k==='dojo')R.push('<button class="b g" data-d="dojo">🥋 Entraîner</button>');if(o.ok&&i.k==='ligue')R.push('<button class="b g" data-d="ligue">🏆 Défier la Ligue</button>');
  modal(h+`<div class="row" style="clear:both">${R.join('')}<button class="b" data-d="close">Fermer</button></div>`);const c=document.querySelector('[data-inf]'),x=c.getContext('2d'),s=Math.min(140/m.w,120/m.h,2);x.imageSmoothingEnabled=false;x.drawImage(IO,m.x,m.y,m.w,m.h,72-m.w*s/2,123-m.h*s,m.w*s,m.h*s)}
@@ -256,9 +361,13 @@ function hud(){const a=A(),H=$('hud'),B=$('adv');H.style.display=a?'flex':'none'
  ${a.st<10?`<div class="st"><b>⭐ ${a.st+1}${a.st?'e':'re'} étoile : battre ${foe()}</b>${reqHtml()}<button class="b ${ready()?'g':''}" style="margin-top:5px" data-h="gyms">⚔️ ${ready()?'Défier maintenant':'Voir le défi'}</button></div>`:'<div class="st">👑 Maître de la Ligue, 10 étoiles !</div>'}`:'')}
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-h]');if(!t)return;e.stopPropagation();const k=t.dataset.h;if(k==='money')openMoney();else if(k==='gyms')openGyms();else if(k==='haz')openHaz();else if(k==='obj'){obOpen=!obOpen;hud()}else if(k==='skip'){C.ad.req.splice(+t.dataset.i,1);C.ad.rt=6;hud()}},true);
 /* dessin : terrain fermé, bulles d'état, rayon d'action, flèches vers les visiteurs */
+let GT=['',[]];
+function ghostTxt(q){const m=OB[q.id];if(m.c!=='bat')return[];const k=[q.id,q.x,q.y,q.ok,clock>>0].join();if(GT[0]===k)return GT[1];const L=[],i=AI_(q.id);if(q.ok&&i.k!=='soin'&&!(RCM&&ring(q.id,q.x,q.y).some(j=>RCM[j])))L.push(['🛣️ Sans chemin : il ne marchera pas','#ffb35a']);
+ if(TRT[q.id]){const t=TRT[q.id],r=traitOf(q.id,q.x+m.fw/2,q.y-m.fh/2+.5,dragObj&&dragObj.o);L.push([`💚 ${VOI[t[0]][0]} ${trName(q.id)} : ${trTxt(q.id)} ${r.p?'✔':''}`,r.p?'#8dff8d':'#cfc6b4']);L.push([`💔 ${VOI[t[2]][0]} ${trName(q.id,1)} : ${trTxt(q.id,1)} ${r.m?'✖':''}`,r.m?'#ff8d7d':'#cfc6b4'])}GT=[k,L];return L}
 function advDraw(x0,y0,x1,y1,ghost){const b=bound(),X=b*TS;
- for(const o of OBJS){if(OB[o.id].c!=='bat'||o.x>x1||o.y<y0-2)continue;const m=OB[o.id],i=AI_(o.id);let t='';if(!o.ok)t='🚫';else if(i.k==='mais'&&o.hz>5&&o.cf<85)t=HZ().ic;else if(i.k==='mais'&&o.cf<50)t='😟';if(t){g.font='20px sans-serif';g.textAlign='center';g.fillText(t,(o.x+m.fw/2)*TS,(o.y+1)*TS-m.h-2+Math.sin(clock*4)*2)}}
- if(ghost){const i=AI_(ghost.id),m=OB[ghost.id],r=i.k==='mais'?0:i.r||(hzGives(ghost.id)&&i.k!=='bat'&&HZ()?hzOf(ghost.id,HZ().k)[1]:0)||(i.k==='ferme'?8:i.k==='deco'?8:0);if(r){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.setLineDash([8,6]);g.beginPath();g.arc((ghost.x+m.fw/2)*TS,(ghost.y-m.fh/2+.5)*TS+16,r*TS,0,7);g.stroke();g.setLineDash([])}}
+ for(const o of OBJS){if(OB[o.id].c!=='bat'||o.x>x1||o.y<y0-2)continue;const m=OB[o.id],i=AI_(o.id);let t='';if(!o.ok)t='🚫';else if(i.k==='mais'&&o.hz>5&&o.cf<85)t=HZ().ic;else if(i.k==='mais'&&o.cf<50)t='😟';if(t){g.fillStyle='#000';g.font='24px sans-serif';g.textAlign='center';g.fillText(t,(o.x+m.fw/2)*TS,(o.y+1)*TS-m.h-2+Math.sin(clock*4)*2)}}
+ if(ghost){const L=ghostTxt(ghost);if(L.length){const m=OB[ghost.id],z=1/cam.z;g.font=`bold ${13*z}px "Trebuchet MS",sans-serif`;const w=Math.max(...L.map(l=>g.measureText(l[0]).width))+14*z,X=(ghost.x+m.fw/2)*TS-w/2,Y=(ghost.y+1)*TS+6*z;g.fillStyle='rgba(34,24,15,.86)';g.beginPath();g.roundRect(X,Y,w,(L.length*18+8)*z,6*z);g.fill();g.textAlign='left';L.forEach((l,k)=>{g.fillStyle=l[1];g.fillText(l[0],X+7*z,Y+(17+18*k)*z)})}
+  const i=AI_(ghost.id),m=OB[ghost.id],r=i.k==='mais'?0:i.r||(hzGives(ghost.id)&&i.k!=='bat'&&HZ()?hzOf(ghost.id,HZ().k)[1]:0)||(i.k==='ferme'?8:i.k==='deco'?8:0);if(r){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.setLineDash([8,6]);g.beginPath();g.arc((ghost.x+m.fw/2)*TS,(ghost.y-m.fh/2+.5)*TS+16,r*TS,0,7);g.stroke();g.setLineDash([])}}
  if(b<MW){g.fillStyle='rgba(16,28,44,.5)';g.fillRect(X,0,MW*TS-X,MH*TS);g.strokeStyle='#ffe9a0';g.lineWidth=3;g.setLineDash([12,9]);g.beginPath();g.moveTo(X,0);g.lineTo(X,MH*TS);g.stroke();g.setLineDash([]);g.fillStyle='#ffe9a0';g.strokeStyle='#22180f';g.lineWidth=5;g.font='bold 26px "Trebuchet MS",sans-serif';g.textAlign='left';const y=clamp(cam.y+VH/cam.z*.42,60,MH*TS-60),t=`🔒 Vers les terres : ${C.ad.st+1} ⭐`;g.strokeText(t,X+24,y);g.fillText(t,X+24,y)}}
 function arrows(){for(const v of VIS){const sx=(v.x*TS-cam.x)*cam.z,sy=(v.y*TS-20-cam.y)*cam.z;if(sx>0&&sy>0&&sx<VW&&sy<VH)continue;const ax=clamp(sx,26,VW-26),ay=clamp(sy,60,VH-26),r=Math.atan2(sy-ay,sx-ax);g.save();g.translate(ax,ay);g.fillStyle='#ffd24a';g.strokeStyle='#22180f';g.lineWidth=3;g.beginPath();g.arc(0,0,15,0,7);g.fill();g.stroke();g.fillStyle='#e8412c';g.font='bold 18px sans-serif';g.textAlign='center';g.fillText('!',0,6);g.rotate(r);g.fillStyle='#ffd24a';g.beginPath();g.moveTo(24,0);g.lineTo(15,-7);g.lineTo(15,7);g.fill();g.restore();v.ax=ax;v.ay=ay}}
 /* écran de choix de la carte */
@@ -269,4 +378,4 @@ function openMaps(first){mapFirst=!!first;modal(`<h2>🗺️ ${first?'Bienvenue 
 function startMap(k){if(mapFirst&&S.slots.length&&S.slots[0].ad&&S.slots[0].ad.step===0&&!S.st.placed){C=null;S.slots[0]=advCity('',k);openCity(0)}else{if(S.slots.length>=6){toast('Tu as déjà 6 villes : supprimes-en une dans 🏙️ Mes villes.');return}syncCity();let nm=MAPS[k].city,q=2;while(S.slots.some(c=>c.name===nm))nm=MAPS[k].city+' '+q++;S.slots.push(advCity(nm,k));openCity(S.slots.length-1)}save();advIntro()}
 function newAdventure(){if(S.slots.length>=6){toast('Tu as déjà 6 villes : supprimes-en une dans 🏙️ Mes villes.');return}openMaps(false)}
 function advIntro(){const M=MP();modal(`<h2>${M.ic} Bienvenue à ${C.name} !</h2><p>Tu arrives avec <b>${fmtM(M.m)}</b> et un Centre Pokémon, au bord de la mer. Au début, tu n’as qu’un petit terrain : <b>chaque étoile t’ouvre la suite vers l’est</b>.</p><p>✨ ${M.bt}</p>${HZ()?`<p>${HZ().ic} <b>${HZ().n}</b> : ${HZ().t} ${HZ().a} Tout est dans l’onglet 🛡️ Aménagements.</p>`:''}${M.n==='Archipel'?'<p>🪵 <b>Pontons</b> : dans 🟩 Sols, peins un ponton sur la mer pour relier les îles. Il compte comme une route.</p>':''}
- <p>🏠 <b>Maisons</b> : elles amènent des habitants, donc de l’argent. Tout bâtiment doit être relié à la <b>route</b> du Centre : un petit chemin se trace tout seul.<br>😊 <b>Confort</b> : boutique, école, décors variés et vue sur la mer remplissent les maisons.<br>❗ <b>Pokémon sauvages</b> : accueille-les. Chaque espèce attire des touristes.<br>🏅 <b>Arène</b> : bats les 8 champions avec les Pokémon de ta ville.<br>⭐ <b>But</b> : 10 étoiles. Une par champion, la 9e contre la Ligue, la 10e contre le Maître. Chacune débloque des constructions.</p><p class="mu">Outil 🔎 Infos : clique sur un bâtiment pour voir ce qu’il lui manque et l’améliorer.</p><div class="row"><button class="b g" data-d="close">C’est parti !</button></div>`)}
+ <p>🏠 <b>Maisons</b> : elles amènent des habitants, donc de l’argent. Un bâtiment ne marche que si un <b>chemin</b> relié au Centre le touche : peins-le dans 🟩 Sols.<br>💚 <b>Caractère</b> : chaque maison et chaque boutique aime quelque chose et n’aime pas autre chose autour d’elle.<br>😊 <b>Confort</b> : boutique, école, décors variés et vue sur la mer remplissent les maisons.<br>❗ <b>Pokémon sauvages</b> : accueille-les. Chaque espèce attire des touristes.<br>🏅 <b>Arène</b> : bats les 8 champions avec les Pokémon de ta ville.<br>⭐ <b>But</b> : 10 étoiles. Une par champion, la 9e contre la Ligue, la 10e contre le Maître. Chacune débloque des constructions.</p><p class="mu">Outil 🔎 Infos : clique sur un bâtiment pour voir ce qu’il lui manque et l’améliorer.</p><div class="row"><button class="b g" data-d="close">C’est parti !</button></div>`)}

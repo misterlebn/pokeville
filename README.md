@@ -4,7 +4,7 @@ Jeu de construction sur navigateur : bâtis ta ville Pokémon au bord de la mer,
 
 **Jouer : https://misterlebn.github.io/pokeville/**
 
-Un seul fichier (`index.html`), aucune installation. Version V00.10.
+Un seul fichier (`index.html`), aucune installation. Version V00.11.
 
 - Mode Aventure : 6 cartes de départ (presqu'île, forêt, archipel, neige, désert, volcan), chacune avec sa difficulté et ses aménagements.
 - Mode libre : tout est gratuit, on construit ce qu'on veut.
